@@ -55,29 +55,33 @@ export const Lector: React.FC<Props> = ({
 
   return (
     <div className={`lector tema-${tema}`}>
-      <header className="lector-barra">
-        <button className="btn-atras" onClick={onAtras} aria-label="Atrás">‹</button>
-        <div className="lector-titulo">
-          <strong>{titulo}</strong>
-          {subtitulo && <span>{subtitulo}</span>}
-        </div>
-        <div className="lector-ajustes">
-          <button onClick={() => cambiarTamano(-1)} aria-label="Letra más pequeña">A−</button>
-          <button onClick={() => cambiarTamano(1)} aria-label="Letra más grande">A+</button>
-        </div>
-      </header>
+      {/* v1.7.3: barra y controles en un solo cabezal fijo — la línea de
+          temas/versiones ya no se va con el texto (punto 10). */}
+      <div className="lector-cabeza">
+        <header className="lector-barra">
+          <button className="btn-atras" onClick={onAtras} aria-label="Atrás">‹</button>
+          <div className="lector-titulo">
+            <strong>{titulo}</strong>
+            {subtitulo && <span>{subtitulo}</span>}
+          </div>
+          <div className="lector-ajustes">
+            <button onClick={() => cambiarTamano(-1)} aria-label="Letra más pequeña">A−</button>
+            <button onClick={() => cambiarTamano(1)} aria-label="Letra más grande">A+</button>
+          </div>
+        </header>
 
-      <div className="lector-temas">
-        {(['nocturno', 'diurno', 'sepia'] as TemaLectura[]).map((t) => (
-          <button
-            key={t}
-            className={tema === t ? 'activo' : ''}
-            onClick={() => cambiarTema(t)}
-          >
-            {t === 'nocturno' ? 'Noche' : t === 'diurno' ? 'Día' : 'Sepia'}
-          </button>
-        ))}
-        {extraControles}
+        <div className="lector-temas">
+          {(['nocturno', 'diurno', 'sepia'] as TemaLectura[]).map((t) => (
+            <button
+              key={t}
+              className={tema === t ? 'activo' : ''}
+              onClick={() => cambiarTema(t)}
+            >
+              {t === 'nocturno' ? 'Noche' : t === 'diurno' ? 'Día' : 'Sepia'}
+            </button>
+          ))}
+          {extraControles}
+        </div>
       </div>
 
       <article className="lector-cuerpo" style={{ fontSize: tamano }}>
@@ -91,12 +95,15 @@ export const Lector: React.FC<Props> = ({
           <button className="btn-nav" onClick={onAnterior}>‹ {etiquetaAnterior || 'Anterior'}</button>
         ) : <span className="hueco" />}
         <div className="lector-marcas">
+          {/* v1.7.3 (punto 12): solo «Leído» / «Practicado» — el ✓ y el
+              dorado dicen el estado, y la línea respira en pantallas
+              pequeñas. */}
           <button className={`btn-leido ${leido ? 'si' : ''}`} onClick={onAlternarLeido}>
-            {leido ? '✓ Leído' : 'Marcar leído'}
+            {leido ? '✓ Leído' : 'Leído'}
           </button>
           {onAlternarPracticado && (
             <button className={`btn-leido ${practicado ? 'si' : ''}`} onClick={onAlternarPracticado}>
-              {practicado ? '✓ Practicado' : 'Marcar practicado'}
+              {practicado ? '✓ Practicado' : 'Practicado'}
             </button>
           )}
         </div>

@@ -216,6 +216,35 @@ export async function importarPaquete(
   }
 }
 
+/** El texto crudo de cada paquete guardado, por id de academia.
+ *  Biblioteca al conectar (v1.7.3): el teléfono del maestro re-firma
+ *  estos textos para enviarlos al alumno que se los pida. Un paquete
+ *  dañado no se ofrece. */
+export async function leerTextosPaquetes(): Promise<Map<string, string>> {
+  const mapa = new Map<string, string>()
+  let archivos: string[] = []
+  try {
+    const res = await Filesystem.readdir({ path: DIR_PAQUETES, directory: Directory.Data })
+    archivos = res.files.map((f) => f.name).filter((n) => n.endsWith('.json'))
+  } catch {
+    return mapa // La carpeta aún no existe: no hay paquetes.
+  }
+  for (const nombre of archivos) {
+    try {
+      const res = await Filesystem.readFile({
+        path: `${DIR_PAQUETES}/${nombre}`,
+        directory: Directory.Data,
+        encoding: Encoding.UTF8,
+      })
+      const texto = res.data as string
+      mapa.set(validarPaquete(texto).id, texto)
+    } catch {
+      // Un paquete dañado no se ofrece; no debe tumbar la oferta.
+    }
+  }
+  return mapa
+}
+
 /** Borra el paquete importado. Si la academia venía incluida en la APK,
  *  al refrescar el catálogo reaparece la versión incluida. */
 export async function borrarPaqueteImportado(id: string) {

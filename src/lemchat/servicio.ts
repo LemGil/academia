@@ -21,6 +21,7 @@ import {
   sellar,
 } from './cifrado'
 import { crearSobrePaquete, decidirEntrega, leerSobre } from './entrega'
+import { idsQueFaltan } from './biblioteca'
 import { crearSelloTexto, leerSello, selloEsValido } from './sello'
 import {
   clavePublicaDe,
@@ -55,6 +56,13 @@ export interface AvisosServicio {
    *  conecta con importarPaquete + refrescar catálogo de App). Devuelve
    *  la academia archivada; si lanza, el paquete queda «a revisar». */
   alArchivarPaquete?: (textoPaquete: string) => Promise<Academia>
+  /** Biblioteca al conectar (v1.7.3): ids de las academias que este
+   *  teléfono ya tiene — el alumno los cruza con la oferta del maestro. */
+  alListarIdsBiblioteca?: () => string[]
+  /** Biblioteca al conectar (v1.7.3): el texto de cada paquete guardado,
+   *  por id — solo el teléfono del maestro lo usa, para re-firmar y
+   *  enviar los que el alumno pida al conectar. */
+  alListarPaquetesBiblioteca?: () => Promise<Map<string, string>>
   /** Cambió algo que la pantalla debe repintar. */
   alCambiar?: () => void
 }
@@ -1256,6 +1264,13 @@ export class ServicioChat {
           if (g?.miembros.includes(carga.clave)) await this.intentarPublicarGrupo(m)
         }
       }
+      // Biblioteca al conectar (v1.7.3): si este teléfono es el del
+      // maestro, ofrece su biblioteca a quien acaba de saludar.
+      await this.ofrecerBiblioteca(endpointId)
+    } else if (carga.tipo === 'biblioteca-ofrezco') {
+      await this.pedirBibliotecaFaltante(endpointId, carga.ids)
+    } else if (carga.tipo === 'biblioteca-pido') {
+      await this.enviarBibliotecaPedida(endpointId, carga.ids)
     } else if (carga.tipo === 'invitacion-grupo') {
       // Solo vale si el par que la trae ES mi maestro de confianza (la
       // aceptación vuelve a comprobarlo sobre el remitente del sello).
@@ -1335,6 +1350,75 @@ export class ServicioChat {
       }
     }
     await this.tocar()
+  }
+
+  /** Biblioteca al conectar: ofrece los ids de la biblioteca al par
+   *  que saludó. Solo el teléfono del maestro ofrece (es quien puede
+   *  re-firmar los paquetes); la oferta son solo ids, sin contenido. */
+  private async ofrecerBiblioteca(endpointId: string): Promise<void> {
+    if (!this.cercania || !this.datos().soyMaestro) return
+    const listar = this.avisos.alListarPaquetesBiblioteca
+    if (!listar) return
+    try {
+      const paquetes = await listar()
+      if (!paquetes.size) return
+      await this.cercania.enviar({
+        endpointId,
+        datos: JSON.stringify({ tipo: 'biblioteca-ofrezco', ids: [...paquetes.keys()] }),
+      })
+    } catch {
+      // La oferta es cortesía: si la vía falla, nada se rompe.
+    }
+  }
+
+  /** Biblioteca al conectar: el alumno cruza la oferta con su catálogo
+   *  y pide solo lo que le falta — y solo si quien ofrece ES su
+   *  maestro de confianza (la firma de cada paquete se verifica igual
+   *  al llegar, por procesarSobreRecibido). */
+  private async pedirBibliotecaFaltante(endpointId: string, ofrecidos: string[]): Promise<void> {
+    if (!this.cercania || this.datos().soyMaestro) return
+    const par = this.presencia.porEndpoint(endpointId)
+    const maestro = this.claveMaestroConfiable()
+    if (!par?.clavePublica || !maestro || par.clavePublica !== maestro) return
+    const tengo = this.avisos.alListarIdsBiblioteca?.() ?? []
+    const faltan = idsQueFaltan(ofrecidos, tengo)
+    if (!faltan.length) return
+    try {
+      await this.cercania.enviar({
+        endpointId,
+        datos: JSON.stringify({ tipo: 'biblioteca-pido', ids: faltan }),
+      })
+    } catch {
+      // Se pedirá de nuevo en la próxima conexión.
+    }
+  }
+
+  /** Biblioteca al conectar: el maestro re-firma y envía cada paquete
+   *  pedido, por la vía 'paquete' que el alumno ya sabe archivar. */
+  private async enviarBibliotecaPedida(endpointId: string, pedidos: string[]): Promise<void> {
+    if (!this.cercania || !this.datos().soyMaestro) return
+    const listar = this.avisos.alListarPaquetesBiblioteca
+    const yo = this.datos().identidad
+    if (!listar || !yo) return
+    let paquetes: Map<string, string>
+    try {
+      paquetes = await listar()
+    } catch {
+      return
+    }
+    for (const id of pedidos) {
+      const texto = paquetes.get(id)
+      if (!texto) continue
+      try {
+        const sobre = crearSobrePaquete(texto, id, yo.clavePublica, yo.clavePrivada)
+        await this.cercania.enviar({
+          endpointId,
+          datos: JSON.stringify({ tipo: 'paquete', sobre: JSON.stringify(sobre) }),
+        })
+      } catch {
+        // Ese paquete no salió; los demás siguen.
+      }
+    }
   }
 
   /** Envía un aviso firmado del maestro por cercanía (lo usa la pantalla

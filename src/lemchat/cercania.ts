@@ -12,6 +12,8 @@
 //   { tipo: 'paquete', sobre }                      — enseñanza firmada
 //   { tipo: 'invitacion-grupo', id, sellado }        — invitación a un grupo (Fase D)
 //   { tipo: 'grupo',   grupo, id, cifrado, firma }  — mensaje de grupo (Fase D)
+//   { tipo: 'biblioteca-ofrezco', ids }             — el maestro ofrece su biblioteca (v1.7.3)
+//   { tipo: 'biblioteca-pido', ids }                — el alumno pide las que le faltan (v1.7.3)
 
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 import type { ModoCercania } from './tipos'
@@ -92,6 +94,8 @@ export type CargaUtil =
   | { tipo: 'paquete'; sobre: string }
   | { tipo: 'invitacion-grupo'; id: string; sellado: string }
   | { tipo: 'grupo'; grupo: string; id: string; cifrado: string; firma: string }
+  | { tipo: 'biblioteca-ofrezco'; ids: string[] }
+  | { tipo: 'biblioteca-pido'; ids: string[] }
 
 export function leerCargaUtil(datos: string): CargaUtil | null {
   try {

@@ -11,6 +11,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { version } from '../../package.json'
 import type { Academia } from '../academia/contenido'
+import { leerTextosPaquetes } from '../academia/paquetes'
 import { CodigoQR } from './CodigoQR'
 import { escanearCodigoConCamara } from './escaneo'
 import { codigoDeContacto } from './identidad'
@@ -43,10 +44,16 @@ const ICONO_ESTADO: Record<Mensaje['estado'], string> = {
 }
 
 export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcademia, academias }) => {
+  // Biblioteca al conectar (v1.7.3): el servicio se crea una vez, así
+  // que el catálogo se lee por una referencia siempre al día.
+  const academiasRef = useRef<Academia[]>([])
+  academiasRef.current = academias ?? []
   const servicioRef = useRef<ServicioChat | null>(null)
   if (!servicioRef.current) {
     servicioRef.current = obtenerServicio({
       alArchivarPaquete,
+      alListarIdsBiblioteca: () => academiasRef.current.map((a) => a.id),
+      alListarPaquetesBiblioteca: () => leerTextosPaquetes(),
       alCambiar: () => setRepintar((n) => n + 1),
     })
   }
