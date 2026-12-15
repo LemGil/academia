@@ -6,6 +6,12 @@ import {
 import {
   cargarLeidos, alternarLeido, claveCapitulo, conteoPorLibro,
 } from '../biblia/progresoBiblia'
+import {
+  VersiculoRevelado, cargarRevelados, guardarRevelado, quitarRevelado,
+  editarNota, idRevelado, referenciaRevelado, textoParaCompartir,
+  rangoDeSeleccion, versionCorta,
+} from '../biblia/versiculosRevelados'
+import { compartirTexto, copiarTexto } from '../compartir'
 import { Lector } from './Lector'
 import { irAlInicio } from './scroll'
 import type { DestinoBiblia } from '../App'
@@ -14,6 +20,7 @@ type VistaBiblia =
   | { tipo: 'libros' }
   | { tipo: 'caps'; codigo: string }
   | { tipo: 'lectura'; codigo: string; cap: number }
+  | { tipo: 'revelados' }
 
 /** Las píldoras de versión, iguales en las tres vistas (v1.7.1): se
  *  puede cambiar de versión sin salir de donde se está leyendo. */
@@ -40,6 +47,18 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
   // Pestaña de testamento (v1.7.2): se recuerda la última usada.
   const [testamento, setTestamento] = useState<'AT' | 'NT'>(() =>
     localStorage.getItem('academia_biblia_testamento') === 'NT' ? 'NT' : 'AT')
+  // Versículos Revelados (v1.8.0): guardados, selección en la lectura,
+  // diálogo de nota y aviso breve.
+  const [revelados, setRevelados] = useState<VersiculoRevelado[]>(() => cargarRevelados())
+  const [seleccion, setSeleccion] = useState<Set<number>>(new Set())
+  const [dialogoNota, setDialogoNota] = useState<
+    | { modo: 'guardar' }
+    | { modo: 'editar'; id: string; referencia: string }
+    | null>(null)
+  const [notaTexto, setNotaTexto] = useState('')
+  const [aviso, setAviso] = useState<string | null>(null)
+  const [textosRevelados, setTextosRevelados] = useState<Record<string, string>>({})
+
   const cambiarTestamento = (t: 'AT' | 'NT') => {
     setTestamento(t)
     localStorage.setItem('academia_biblia_testamento', t)
@@ -59,6 +78,7 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
   // Salto directo desde el plan de lectura
   useEffect(() => {
     if (destino) {
+      setSeleccion(new Set())
       setVista({ tipo: 'lectura', codigo: destino.codigo, cap: destino.cap })
     }
   }, [destino])
@@ -68,6 +88,30 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
   useEffect(() => {
     irAlInicio()
   }, [vista])
+
+  // El aviso breve se va solo.
+  useEffect(() => {
+    if (!aviso) return
+    const t = setTimeout(() => setAviso(null), 2600)
+    return () => clearTimeout(t)
+  }, [aviso])
+
+  // Textos de los guardados, leídos de la Biblia incluida (v1.8.0).
+  useEffect(() => {
+    if (vista.tipo !== 'revelados') return
+    let vivo = true
+    Promise.all(revelados.map(async (r) => {
+      try {
+        const vs = await obtenerCapitulo(r.version, r.codigo, r.capitulo)
+        return [r.id, vs.slice(r.desde - 1, r.hasta).map((v) => v.trim()).join(' ')] as const
+      } catch {
+        return [r.id, ''] as const
+      }
+    })).then((pares) => {
+      if (vivo) setTextosRevelados(Object.fromEntries(pares))
+    })
+    return () => { vivo = false }
+  }, [vista, revelados])
 
   // Cambiar de versión NO saca de donde estás (v1.7.1): si estás leyendo
   // un capítulo, el efecto de arriba lo recarga en la versión nueva; si
@@ -80,39 +124,218 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
   const irReferencia = () => {
     const r = parsearReferencia(busqueda)
     if (r) {
+      setSeleccion(new Set())
       setVista({ tipo: 'lectura', codigo: r.codigo, cap: r.capitulo })
       setBusqueda('')
     }
   }
+
+  // ---- Versículos Revelados (v1.8.0) ----
+  const alternarSeleccion = (n: number) => {
+    setSeleccion((prev) => {
+      const s = new Set(prev)
+      if (s.has(n)) s.delete(n)
+      else s.add(n)
+      return s
+    })
+  }
+
+  /** El pasaje seleccionado como guardado (aún sin guardar), para
+   *  compartir, copiar y rotular la barra de acciones. */
+  const pasajeSeleccionado = (): VersiculoRevelado | null => {
+    if (vista.tipo !== 'lectura') return null
+    const rango = rangoDeSeleccion(seleccion)
+    if (!rango) return null
+    return {
+      id: idRevelado(version, vista.codigo, vista.cap, rango.desde, rango.hasta),
+      version, codigo: vista.codigo, capitulo: vista.cap,
+      desde: rango.desde, hasta: rango.hasta, nota: '', guardadoEl: '',
+    }
+  }
+
+  const abrirGuardar = () => {
+    const p = pasajeSeleccionado()
+    if (!p) return
+    // Si el pasaje ya estaba guardado, la nota viene puesta para editarla.
+    setNotaTexto(revelados.find((r) => r.id === p.id)?.nota ?? '')
+    setDialogoNota({ modo: 'guardar' })
+  }
+
+  const confirmarNota = () => {
+    if (!dialogoNota) return
+    if (dialogoNota.modo === 'guardar') {
+      const p = pasajeSeleccionado()
+      if (p) {
+        setRevelados(guardarRevelado(p.version, p.codigo, p.capitulo, p.desde, p.hasta, notaTexto.trim()))
+        setSeleccion(new Set())
+        setAviso('Guardado en Versículos Revelados ⭐')
+      }
+    } else {
+      setRevelados(editarNota(dialogoNota.id, notaTexto.trim()))
+      setAviso('Nota guardada ⭐')
+    }
+    setDialogoNota(null)
+  }
+
+  const compartirPasaje = async (r: VersiculoRevelado, versos: string[]) => {
+    const ok = await compartirTexto(textoParaCompartir(r, versos), referenciaRevelado(r))
+    if (!ok && await copiarTexto(textoParaCompartir(r, versos))) {
+      setAviso('Copiado: pégalo donde quieras 📋')
+    }
+  }
+
+  const copiarPasaje = async (r: VersiculoRevelado, versos: string[]) => {
+    if (await copiarTexto(textoParaCompartir(r, versos))) {
+      setAviso('Copiado 📋')
+    }
+  }
+
+  /** Desde la lista: ir al capítulo con el pasaje ya marcado. */
+  const irARevelado = (r: VersiculoRevelado) => {
+    cambiarVersion(r.version)
+    setSeleccion(new Set(
+      Array.from({ length: r.hasta - r.desde + 1 }, (_, i) => r.desde + i)))
+    setVista({ tipo: 'lectura', codigo: r.codigo, cap: r.capitulo })
+  }
+
+  const dialogo = dialogoNota && (
+    <div className="dialogo-fondo" onClick={() => setDialogoNota(null)}>
+      <div className="dialogo" onClick={(e) => e.stopPropagation()}>
+        <h3>
+          ⭐ {dialogoNota.modo === 'guardar'
+            ? referenciaRevelado(pasajeSeleccionado()!)
+            : dialogoNota.referencia}
+        </h3>
+        <label className="dialogo-etiqueta" htmlFor="nota-revelado">
+          ¿Por qué te fue revelado? (tu nota personal)
+        </label>
+        <textarea
+          id="nota-revelado"
+          value={notaTexto}
+          onChange={(e) => setNotaTexto(e.target.value)}
+          placeholder="Lo que Dios te mostró en este pasaje…"
+          rows={4}
+          autoFocus
+        />
+        <div className="dialogo-botones">
+          <button className="btn-nav" onClick={() => setDialogoNota(null)}>Cancelar</button>
+          <button className="btn-primario" onClick={confirmarNota}>Guardar ⭐</button>
+        </div>
+      </div>
+    </div>
+  )
+
+  const avisoFlotante = aviso && <div className="aviso-flotante">{aviso}</div>
 
   // ---- Lectura de capítulo ----
   if (vista.tipo === 'lectura') {
     const total = totalCapitulos(version, vista.codigo)
     const clave = claveCapitulo(vista.codigo, vista.cap)
     const esLeido = leidos.has(clave)
-    const nombre = nombreLibro(version, vista.codigo)
     const ant = vista.cap > 1 ? vista.cap - 1 : null
     const sig = vista.cap < total ? vista.cap + 1 : null
+    const pasaje = pasajeSeleccionado()
+    // Versículos ya guardados en este capítulo y versión: llevan su ⭐.
+    const guardadosAqui = new Set<number>()
+    for (const r of revelados) {
+      if (r.version === version && r.codigo === vista.codigo && r.capitulo === vista.cap) {
+        for (let n = r.desde; n <= r.hasta; n++) guardadosAqui.add(n)
+      }
+    }
+    const irACapitulo = (cap: number) => {
+      setSeleccion(new Set())
+      setVista({ tipo: 'lectura', codigo: vista.codigo, cap })
+    }
     return (
-      <Lector
-        titulo={etiquetaReferencia(version, vista.codigo, vista.cap)}
-        subtitulo={VERSIONES_BIBLIA.find((v) => v.id === version)?.nombre}
-        onAtras={() => setVista({ tipo: 'caps', codigo: vista.codigo })}
-        leido={esLeido}
-        onAlternarLeido={() => setLeidos(new Set(alternarLeido(clave)))}
-        onAnterior={ant ? () => setVista({ tipo: 'lectura', codigo: vista.codigo, cap: ant }) : undefined}
-        onSiguiente={sig ? () => setVista({ tipo: 'lectura', codigo: vista.codigo, cap: sig }) : undefined}
-        etiquetaAnterior={`Cap. ${ant}`}
-        etiquetaSiguiente={`Cap. ${sig}`}
-        extraControles={<SelectorVersion actual={version} alCambiar={cambiarVersion} />}
-      >
-        {versiculos === null && <p>Cargando…</p>}
-        {versiculos !== null && versiculos.map((v, i) => (
-          <p key={i} className="versiculo">
-            <span className="n">{i + 1}</span>{v}
+      <>
+        <Lector
+          titulo={etiquetaReferencia(version, vista.codigo, vista.cap)}
+          subtitulo={VERSIONES_BIBLIA.find((v) => v.id === version)?.nombre}
+          onAtras={() => { setSeleccion(new Set()); setVista({ tipo: 'caps', codigo: vista.codigo }) }}
+          leido={esLeido}
+          onAlternarLeido={() => setLeidos(new Set(alternarLeido(clave)))}
+          onAnterior={ant ? () => irACapitulo(ant) : undefined}
+          onSiguiente={sig ? () => irACapitulo(sig) : undefined}
+          etiquetaAnterior={`Cap. ${ant}`}
+          etiquetaSiguiente={`Cap. ${sig}`}
+          extraControles={<SelectorVersion actual={version} alCambiar={cambiarVersion} />}
+        >
+          {versiculos === null && <p>Cargando…</p>}
+          {versiculos !== null && versiculos.map((v, i) => {
+            const n = i + 1
+            const clases = [
+              'versiculo',
+              seleccion.has(n) ? 'seleccionado' : '',
+              guardadosAqui.has(n) ? 'guardado' : '',
+            ].join(' ').trim()
+            return (
+              <p key={i} className={clases} onClick={() => alternarSeleccion(n)}>
+                <span className="n">{n}</span>{v}
+                {guardadosAqui.has(n) && <span className="estrella"> ⭐</span>}
+              </p>
+            )
+          })}
+          {versiculos !== null && seleccion.size === 0 && (
+            <p className="pista-seleccion">Toca un versículo para marcarlo ⭐</p>
+          )}
+        </Lector>
+        {pasaje && versiculos !== null && (
+          <div className="barra-seleccion">
+            <span className="barra-ref">{referenciaRevelado(pasaje)}</span>
+            <button onClick={abrirGuardar}>⭐ Guardar</button>
+            <button onClick={() => compartirPasaje(pasaje, versiculos)}>📤 Compartir</button>
+            <button onClick={() => copiarPasaje(pasaje, versiculos)}>📋</button>
+            <button aria-label="Cerrar selección" onClick={() => setSeleccion(new Set())}>✕</button>
+          </div>
+        )}
+        {dialogo}
+        {avisoFlotante}
+      </>
+    )
+  }
+
+  // ---- Versículos Revelados (v1.8.0) ----
+  if (vista.tipo === 'revelados') {
+    return (
+      <div className="lista">
+        <button className="btn-nav" onClick={() => setVista({ tipo: 'libros' })}>‹ Biblia</button>
+        <h2 style={{ marginTop: 12 }}>⭐ Versículos Revelados</h2>
+        {revelados.length === 0 && (
+          <p className="nota-version">
+            Todavía no tienes ninguno. Lee un capítulo, toca el versículo
+            que Dios te revele y guárdalo aquí con tu nota.
           </p>
+        )}
+        {revelados.map((r) => (
+          <div key={r.id} className="tarjeta revelado">
+            <button className="revelado-ir" onClick={() => irARevelado(r)}>
+              <span className="revelado-ref">
+                {referenciaRevelado(r)} <span className="revelado-version">({versionCorta(r.version)})</span>
+              </span>
+              <span className="revelado-texto">«{textosRevelados[r.id] ?? '…'}»</span>
+              {r.nota
+                ? <span className="revelado-nota">📝 {r.nota}</span>
+                : <span className="revelado-nota vacia">Sin nota todavía</span>}
+            </button>
+            <div className="revelado-acciones">
+              <button onClick={async () => {
+                const vs = await obtenerCapitulo(r.version, r.codigo, r.capitulo).catch(() => [])
+                compartirPasaje(r, vs)
+              }}>📤 Compartir</button>
+              <button onClick={() => {
+                setNotaTexto(r.nota)
+                setDialogoNota({ modo: 'editar', id: r.id, referencia: referenciaRevelado(r) })
+              }}>📝 Nota</button>
+              <button onClick={() => {
+                setRevelados(quitarRevelado(r.id))
+                setAviso('Quitado de Versículos Revelados')
+              }}>🗑️ Quitar</button>
+            </div>
+          </div>
         ))}
-      </Lector>
+        {dialogo}
+        {avisoFlotante}
+      </div>
     )
   }
 
@@ -131,7 +354,7 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
               <button
                 key={c}
                 className={leido ? 'leido' : ''}
-                onClick={() => setVista({ tipo: 'lectura', codigo: vista.codigo, cap: c })}
+                onClick={() => { setSeleccion(new Set()); setVista({ tipo: 'lectura', codigo: vista.codigo, cap: c }) }}
               >
                 {c}
               </button>
@@ -160,6 +383,9 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
       </div>
       <div className="lista" style={{ paddingTop: 4 }}>
         <h2>📖 Biblia</h2>
+        <button className="btn-revelados" onClick={() => setVista({ tipo: 'revelados' })}>
+          ⭐ Versículos Revelados{revelados.length > 0 ? ` (${revelados.length})` : ''}
+        </button>
         <div className="pestanas-testamento" role="tablist">
           <button
             role="tab"
@@ -202,6 +428,7 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
           {VERSIONES_BIBLIA.find((v) => v.id === version)?.nombre} · incluida en la app, sin internet
         </p>
       </div>
+      {avisoFlotante}
     </div>
   )
 }
