@@ -32,5 +32,21 @@
             </intent-filter>
 
         </activity>
+
+        <!-- Compartir la tarjeta del Versículo Revelado (v1.8.3): el
+             plugin @capacitor/share entrega la imagen a WhatsApp y
+             demás por un FileProvider con la autoridad
+             «<paquete>.fileprovider»; sin este registro Android
+             rechaza el archivo y compartir da error. Las rutas
+             permitidas están en res/xml/file_paths.xml (caché). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

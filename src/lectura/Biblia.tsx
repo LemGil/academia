@@ -234,7 +234,9 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
     const { r } = dialogoTarjeta
     const nombre = `versiculo-revelado-${r.codigo}-${r.capitulo}-${r.desde}-${r.hasta}.png`
     setDialogoTarjeta(null)
-    await compartirImagen(blobTarjeta, nombre, referenciaRevelado(r))
+    if (!await compartirImagen(blobTarjeta, nombre, referenciaRevelado(r))) {
+      setAviso('No se pudo compartir la tarjeta')
+    }
   }
 
   /** Desde la lista: ir al capítulo con el pasaje ya marcado. */
