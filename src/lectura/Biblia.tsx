@@ -11,7 +11,8 @@ import {
   editarNota, idRevelado, referenciaRevelado, textoParaCompartir,
   rangoDeSeleccion, versionCorta,
 } from '../biblia/versiculosRevelados'
-import { compartirTexto, copiarTexto } from '../compartir'
+import { compartirTexto, copiarTexto, compartirImagen } from '../compartir'
+import { dibujarTarjeta, TEMAS_TARJETA, TemaTarjeta, temaTarjeta } from '../biblia/tarjetaRevelado'
 import { Lector } from './Lector'
 import { irAlInicio } from './scroll'
 import type { DestinoBiblia } from '../App'
@@ -58,6 +59,14 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
   const [notaTexto, setNotaTexto] = useState('')
   const [aviso, setAviso] = useState<string | null>(null)
   const [textosRevelados, setTextosRevelados] = useState<Record<string, string>>({})
+  // Tarjeta con imagen (v1.8.2): vista previa con selector de color;
+  // se recuerda el último color usado (verde de entrada, su preferido).
+  const [dialogoTarjeta, setDialogoTarjeta] = useState<
+    { r: VersiculoRevelado; versos: string[] } | null>(null)
+  const [colorTarjeta, setColorTarjeta] = useState<TemaTarjeta>(() =>
+    temaTarjeta(localStorage.getItem('academia_tarjeta_color')).id)
+  const [vistaPrevia, setVistaPrevia] = useState<string | null>(null)
+  const [blobTarjeta, setBlobTarjeta] = useState<Blob | null>(null)
 
   const cambiarTestamento = (t: 'AT' | 'NT') => {
     setTestamento(t)
@@ -190,6 +199,44 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
     }
   }
 
+  /** Tarjeta con imagen (v1.8.1): versículo y nota juntos. Si el
+   *  pasaje marcado ya estaba guardado, su nota va en la tarjeta.
+   *  Antes de compartir se ve la vista previa y se puede variar el
+   *  color (v1.8.2). */
+  const abrirTarjeta = (r: VersiculoRevelado, versos: string[]) => {
+    const conNota = { ...r, nota: r.nota || revelados.find((x) => x.id === r.id)?.nota || '' }
+    setVistaPrevia(null)
+    setBlobTarjeta(null)
+    setDialogoTarjeta({ r: conNota, versos })
+  }
+
+  // La vista previa se redibuja al abrir y al cambiar de color.
+  useEffect(() => {
+    if (!dialogoTarjeta) return
+    let vivo = true
+    dibujarTarjeta(dialogoTarjeta.r, dialogoTarjeta.versos, colorTarjeta)
+      .then((blob) => {
+        if (!vivo) return
+        setBlobTarjeta(blob)
+        setVistaPrevia(URL.createObjectURL(blob))
+      })
+      .catch(() => { if (vivo) setAviso('No se pudo crear la tarjeta') })
+    return () => { vivo = false }
+  }, [dialogoTarjeta, colorTarjeta])
+
+  const cambiarColorTarjeta = (id: TemaTarjeta) => {
+    setColorTarjeta(id)
+    localStorage.setItem('academia_tarjeta_color', id)
+  }
+
+  const compartirTarjeta = async () => {
+    if (!dialogoTarjeta || !blobTarjeta) return
+    const { r } = dialogoTarjeta
+    const nombre = `versiculo-revelado-${r.codigo}-${r.capitulo}-${r.desde}-${r.hasta}.png`
+    setDialogoTarjeta(null)
+    await compartirImagen(blobTarjeta, nombre, referenciaRevelado(r))
+  }
+
   /** Desde la lista: ir al capítulo con el pasaje ya marcado. */
   const irARevelado = (r: VersiculoRevelado) => {
     cambiarVersion(r.version)
@@ -226,6 +273,37 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
   )
 
   const avisoFlotante = aviso && <div className="aviso-flotante">{aviso}</div>
+
+  const dialogoTarjetaJsx = dialogoTarjeta && (
+    <div className="dialogo-fondo" onClick={() => setDialogoTarjeta(null)}>
+      <div className="dialogo tarjeta-dialogo" onClick={(e) => e.stopPropagation()}>
+        <h3>🖼️ {referenciaRevelado(dialogoTarjeta.r)}</h3>
+        {vistaPrevia
+          ? <img className="tarjeta-previa" src={vistaPrevia} alt="Vista previa de la tarjeta" />
+          : <p className="nota-version">Creando la tarjeta…</p>}
+        <div className="selector-color" role="radiogroup" aria-label="Color de la tarjeta">
+          {TEMAS_TARJETA.map((t) => (
+            <button
+              key={t.id}
+              role="radio"
+              aria-checked={colorTarjeta === t.id}
+              className={colorTarjeta === t.id ? 'activo' : ''}
+              onClick={() => cambiarColorTarjeta(t.id)}
+            >
+              <span className="muestra" style={{ background: t.muestra }} />
+              {t.nombre}
+            </button>
+          ))}
+        </div>
+        <div className="dialogo-botones">
+          <button className="btn-nav" onClick={() => setDialogoTarjeta(null)}>Cancelar</button>
+          <button className="btn-primario" disabled={!blobTarjeta} onClick={compartirTarjeta}>
+            📤 Compartir
+          </button>
+        </div>
+      </div>
+    </div>
+  )
 
   // ---- Lectura de capítulo ----
   if (vista.tipo === 'lectura') {
@@ -283,12 +361,14 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
           <div className="barra-seleccion">
             <span className="barra-ref">{referenciaRevelado(pasaje)}</span>
             <button onClick={abrirGuardar}>⭐ Guardar</button>
-            <button onClick={() => compartirPasaje(pasaje, versiculos)}>📤 Compartir</button>
+            <button onClick={() => abrirTarjeta(pasaje, versiculos)}>🖼️ Tarjeta</button>
+            <button onClick={() => compartirPasaje(pasaje, versiculos)}>📤</button>
             <button onClick={() => copiarPasaje(pasaje, versiculos)}>📋</button>
             <button aria-label="Cerrar selección" onClick={() => setSeleccion(new Set())}>✕</button>
           </div>
         )}
         {dialogo}
+        {dialogoTarjetaJsx}
         {avisoFlotante}
       </>
     )
@@ -320,8 +400,12 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
             <div className="revelado-acciones">
               <button onClick={async () => {
                 const vs = await obtenerCapitulo(r.version, r.codigo, r.capitulo).catch(() => [])
+                abrirTarjeta(r, vs)
+              }}>🖼️ Tarjeta</button>
+              <button onClick={async () => {
+                const vs = await obtenerCapitulo(r.version, r.codigo, r.capitulo).catch(() => [])
                 compartirPasaje(r, vs)
-              }}>📤 Compartir</button>
+              }}>📤 Texto</button>
               <button onClick={() => {
                 setNotaTexto(r.nota)
                 setDialogoNota({ modo: 'editar', id: r.id, referencia: referenciaRevelado(r) })
@@ -334,6 +418,7 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
           </div>
         ))}
         {dialogo}
+        {dialogoTarjetaJsx}
         {avisoFlotante}
       </div>
     )

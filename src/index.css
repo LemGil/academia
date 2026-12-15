@@ -759,3 +759,36 @@ button { font-family: inherit; }
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
   white-space: nowrap;
 }
+
+/* Tarjeta con imagen (v1.8.2): vista previa y selector de color. */
+.tarjeta-dialogo { max-width: 400px; }
+.tarjeta-previa {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+}
+.selector-color { display: flex; gap: 6px; margin-top: 14px; }
+.selector-color button {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  color: #e8dfc8;
+  border-radius: 10px;
+  padding: 9px 2px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.selector-color button.activo {
+  border-color: var(--dorado);
+  background: rgba(201, 162, 39, 0.16);
+  color: var(--dorado-claro);
+  font-weight: bold;
+}
+.selector-color .muestra {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--dorado);
+}
+.dialogo-botones .btn-primario:disabled { opacity: 0.5; }
