@@ -63,18 +63,24 @@ export function estaGuardado(id: string): boolean {
   return leer().some((r) => r.id === id)
 }
 
-/** Guarda un pasaje. Si ya existía el mismo pasaje en la misma
- *  versión, actualiza su nota y conserva la fecha original: nadie
- *  duplica su tesoro por marcarlo dos veces. */
+/** Guarda un pasaje. El pasaje es uno solo en todas las versiones
+ *  (v1.8.4, pedido de LemGil): si ya existía guardado en cualquier
+ *  versión, actualiza su nota y su versión a la actual y conserva
+ *  la fecha original: nadie duplica su tesoro por marcarlo en otra
+ *  versión. */
 export function guardarRevelado(
   version: VersionBiblia, codigo: string, capitulo: number,
   desde: number, hasta: number, nota: string,
 ): VersiculoRevelado[] {
   const id = idRevelado(version, codigo, capitulo, desde, hasta)
   const lista = leer()
-  const existente = lista.find((r) => r.id === id)
+  const existente = lista.find((r) =>
+    r.codigo === codigo && r.capitulo === capitulo &&
+    r.desde === desde && r.hasta === hasta)
   if (existente) {
     existente.nota = nota
+    existente.version = version
+    existente.id = id
   } else {
     lista.push({
       id, version, codigo, capitulo, desde, hasta,

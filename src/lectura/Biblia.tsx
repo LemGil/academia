@@ -54,7 +54,7 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
   const [seleccion, setSeleccion] = useState<Set<number>>(new Set())
   const [dialogoNota, setDialogoNota] = useState<
     | { modo: 'guardar' }
-    | { modo: 'editar'; id: string; referencia: string }
+    | { modo: 'editar'; id: string; referencia: string; texto: string }
     | null>(null)
   const [notaTexto, setNotaTexto] = useState('')
   const [aviso, setAviso] = useState<string | null>(null)
@@ -165,8 +165,11 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
   const abrirGuardar = () => {
     const p = pasajeSeleccionado()
     if (!p) return
-    // Si el pasaje ya estaba guardado, la nota viene puesta para editarla.
-    setNotaTexto(revelados.find((r) => r.id === p.id)?.nota ?? '')
+    // Si el pasaje ya estaba guardado (en cualquier versión), la
+    // nota viene puesta para editarla.
+    setNotaTexto(revelados.find((r) =>
+      r.codigo === p.codigo && r.capitulo === p.capitulo &&
+      r.desde === p.desde && r.hasta === p.hasta)?.nota ?? '')
     setDialogoNota({ modo: 'guardar' })
   }
 
@@ -204,7 +207,9 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
    *  Antes de compartir se ve la vista previa y se puede variar el
    *  color (v1.8.2). */
   const abrirTarjeta = (r: VersiculoRevelado, versos: string[]) => {
-    const conNota = { ...r, nota: r.nota || revelados.find((x) => x.id === r.id)?.nota || '' }
+    const conNota = { ...r, nota: r.nota || revelados.find((x) =>
+      x.codigo === r.codigo && x.capitulo === r.capitulo &&
+      x.desde === r.desde && x.hasta === r.hasta)?.nota || '' }
     setVistaPrevia(null)
     setBlobTarjeta(null)
     setDialogoTarjeta({ r: conNota, versos })
@@ -247,6 +252,19 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
     setVista({ tipo: 'lectura', codigo: r.codigo, cap: r.capitulo })
   }
 
+  // El versículo a la vista mientras se escribe la nota (v1.8.4,
+  // pedido de LemGil: sin verlo, se le olvida lo que marcó).
+  const textoDialogoNota = !dialogoNota
+    ? ''
+    : dialogoNota.modo === 'editar'
+      ? dialogoNota.texto
+      : (() => {
+          const p = pasajeSeleccionado()
+          return p && versiculos
+            ? versiculos.slice(p.desde - 1, p.hasta).map((v) => v.trim()).join(' ')
+            : ''
+        })()
+
   const dialogo = dialogoNota && (
     <div className="dialogo-fondo" onClick={() => setDialogoNota(null)}>
       <div className="dialogo" onClick={(e) => e.stopPropagation()}>
@@ -255,6 +273,9 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
             ? referenciaRevelado(pasajeSeleccionado()!)
             : dialogoNota.referencia}
         </h3>
+        {textoDialogoNota && (
+          <blockquote className="versiculo-dialogo">«{textoDialogoNota}»</blockquote>
+        )}
         <label className="dialogo-etiqueta" htmlFor="nota-revelado">
           ¿Por qué te fue revelado? (tu nota personal)
         </label>
@@ -315,10 +336,12 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
     const ant = vista.cap > 1 ? vista.cap - 1 : null
     const sig = vista.cap < total ? vista.cap + 1 : null
     const pasaje = pasajeSeleccionado()
-    // Versículos ya guardados en este capítulo y versión: llevan su ⭐.
+    // Versículos ya guardados en este capítulo: llevan su ⭐ en
+    // todas las versiones (v1.8.4): el pasaje marcado es uno solo,
+    // se haya guardado en la versión que se haya guardado.
     const guardadosAqui = new Set<number>()
     for (const r of revelados) {
-      if (r.version === version && r.codigo === vista.codigo && r.capitulo === vista.cap) {
+      if (r.codigo === vista.codigo && r.capitulo === vista.cap) {
         for (let n = r.desde; n <= r.hasta; n++) guardadosAqui.add(n)
       }
     }
@@ -410,7 +433,7 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
               }}>📤 Texto</button>
               <button onClick={() => {
                 setNotaTexto(r.nota)
-                setDialogoNota({ modo: 'editar', id: r.id, referencia: referenciaRevelado(r) })
+                setDialogoNota({ modo: 'editar', id: r.id, referencia: referenciaRevelado(r), texto: textosRevelados[r.id] ?? '' })
               }}>📝 Nota</button>
               <button onClick={() => {
                 setRevelados(quitarRevelado(r.id))
