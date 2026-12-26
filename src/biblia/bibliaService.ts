@@ -6,14 +6,22 @@
 //    uso no comercial, sin modificar el texto), eBible.org sparvg
 //  - Biblia Latinoamericana Textual, «Palabra de Dios para ti» (CC BY-SA 4.0 — © 2020
 //    Asociación Bíblica Latinoamericana; se redistribuye con atribución), eBible.org spapddpt
+//  - Biblia en Español Sencillo (dominio público según eBible.org; traducción de
+//    AudioBiblia.org, traducida y editada por Irma Flores; se mantiene la
+//    procedencia por cortesía), eBible.org spabes
+//  - Biblica Open Nueva Biblia Viva 2008 (CC BY-SA 4.0 — © Biblica, Inc.;
+//    se redistribuye con atribución y este aviso; texto adaptado al formato
+//    de la app), eBible.org spaonbv
 // Cada libro es un JSON que Vite separa en su propio chunk y se carga bajo demanda.
 
 import indiceRv1909 from './datos/rv1909/index.json'
 import indiceVbl from './datos/vbl/index.json'
 import indiceRvg from './datos/rvg/index.json'
 import indiceBlt from './datos/blt/index.json'
+import indiceBes from './datos/bes/index.json'
+import indiceOnbv from './datos/onbv/index.json'
 
-export type VersionBiblia = 'rv1909' | 'vbl' | 'rvg' | 'blt'
+export type VersionBiblia = 'rv1909' | 'vbl' | 'rvg' | 'blt' | 'bes' | 'onbv'
 
 export interface LibroMeta {
   codigo: string
@@ -39,13 +47,17 @@ const INDICES: Record<VersionBiblia, IndiceBiblia> = {
   vbl: indiceVbl as IndiceBiblia,
   rvg: indiceRvg as IndiceBiblia,
   blt: indiceBlt as IndiceBiblia,
+  bes: indiceBes as IndiceBiblia,
+  onbv: indiceOnbv as IndiceBiblia,
 }
 
-export const VERSIONES_BIBLIA: { id: VersionBiblia; nombre: string; corta: string }[] = [
+export const VERSIONES_BIBLIA: { id: VersionBiblia; nombre: string; corta: string; licencia?: string }[] = [
   { id: 'rv1909', nombre: 'Reina-Valera 1909', corta: 'RV1909' },
   { id: 'vbl', nombre: 'Versión Biblia Libre', corta: 'VBL' },
   { id: 'rvg', nombre: 'Reina-Valera Gómez', corta: 'RVG' },
   { id: 'blt', nombre: 'Biblia Latinoamericana Textual', corta: 'BLT' },
+  { id: 'bes', nombre: 'Biblia en Español Sencillo', corta: 'BES', licencia: 'Dominio público · AudioBiblia.org, trad. Irma Flores (eBible.org)' },
+  { id: 'onbv', nombre: 'Biblica Open Nueva Biblia Viva', corta: 'ONBV', licencia: 'CC BY-SA 4.0 · © Biblica, Inc. (eBible.org)' },
 ]
 
 export function librosDe(version: VersionBiblia): LibroMeta[] {
