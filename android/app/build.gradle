@@ -52,3 +52,37 @@ try {
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
+
+// Archivo automático del mapping de cada release (copia + renombrado por versión)
+def archivoMappingRelease = tasks.register("archiveReleaseMapping") {
+    group = "release"
+    description = "Copia y renombra el mapping.txt junto a la versión compilada"
+    doLast {
+        def versionName = android.defaultConfig.versionName
+        def versionCode = android.defaultConfig.versionCode
+        def destino = layout.projectDirectory.dir("mapping-archive/v${versionName}-code${versionCode}").asFile
+        destino.mkdirs()
+        def posiblesCarpetas = [
+            layout.buildDirectory.dir("outputs/mapping/release").get().asFile,
+            layout.buildDirectory.dir("outputs/mapping/bundleRelease").get().asFile
+        ]
+        def carpetaMapping = posiblesCarpetas.find { new File(it, "mapping.txt").exists() }
+        if (carpetaMapping == null) {
+            logger.warn("No se encontró mapping.txt; ¿R8 está activado en release?")
+            return
+        }
+        ["mapping.txt", "configuration.txt", "seeds.txt", "usage.txt"].each { nombre ->
+            def origen = new File(carpetaMapping, nombre)
+            if (origen.exists()) {
+                def nombreDestino = (nombre == "mapping.txt") ? "mapping-v${versionName}-code${versionCode}.txt" : nombre
+                def dest = new File(destino, nombreDestino)
+                dest.withOutputStream { out -> origen.withInputStream { inp -> out << inp } }
+            }
+        }
+        println "Mapping archivado en: ${destino.absolutePath}"
+    }
+}
+afterEvaluate {
+    tasks.named("assembleRelease") { finalizedBy(archivoMappingRelease) }
+    tasks.named("bundleRelease") { finalizedBy(archivoMappingRelease) }
+}
