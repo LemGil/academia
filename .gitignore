@@ -4,3 +4,6 @@ dist-local/
 android/app/build/
 android/.gradle/
 .DS_Store
+
+# Mapping de R8 por versión (privado, no publicar)
+mapping-archive/
