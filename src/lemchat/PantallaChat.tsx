@@ -98,7 +98,7 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
   if (cargando) {
     return (
       <div className="lista">
-        <h2>💬 CHAT</h2>
+        <h2>💬 Chat</h2>
         <p>Abriendo…</p>
       </div>
     )
@@ -111,16 +111,16 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
   if (!estado.activado) {
     return (
       <div className="lista">
-        <h2>💬 CHAT</h2>
+        <h2>💬 Chat</h2>
         <div className="tarjeta">
-          <h3>CHAT está apagado</h3>
+          <h3>Chat está apagado</h3>
           <p>
             Tu identidad se conserva en este teléfono. Al reactivar, la cercanía y el buzón
             vuelven a funcionar como estaban.
           </p>
         </div>
         <button className="btn-primario" onClick={() => void servicio.reactivar()}>
-          Reactivar CHAT
+          Reactivar chat
         </button>
       </div>
     )
@@ -170,7 +170,7 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
 
   return (
     <div className="lista">
-      <h2>💬 CHAT</h2>
+      <h2>💬 Chat</h2>
       <p className="chat-yo">
         👤 Tú eres: <strong>{estado.identidad?.nombre}</strong>
       </p>
@@ -303,7 +303,7 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
       })}
 
       <button className="btn-secundario" onClick={() => setVista({ tipo: 'ajustes' })}>
-        ⚙️ Ajustes de CHAT
+        ⚙️ Ajustes de chat
       </button>
       <p className="nota-version">MensajeAcademia · v{version} — internet y cercanía Wi-Fi</p>
     </div>
@@ -328,7 +328,7 @@ const Activacion: React.FC<{ servicio: ServicioChat }> = ({ servicio }) => {
   }
   return (
     <div className="lista">
-      <h2>💬 CHAT</h2>
+      <h2>💬 Chat</h2>
       <div className="tarjeta">
         <h3>Bienvenido a LemChat</h3>
         <p>
@@ -353,7 +353,7 @@ const Activacion: React.FC<{ servicio: ServicioChat }> = ({ servicio }) => {
       />
       {error && <p className="chat-error">{error}</p>}
       <button className="btn-primario" onClick={() => void activar()}>
-        Activar CHAT
+        Activar chat
       </button>
     </div>
   )
@@ -383,7 +383,7 @@ const Conversacion: React.FC<{
   }, [servicio, clave, mensajes.length])
 
   useEffect(() => {
-    finRef.current?.scrollIntoView({ behavior: 'smooth' })
+    finRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [mensajes.length])
 
   const enviar = async () => {
@@ -760,7 +760,7 @@ const HiloGrupo: React.FC<{
   }, [servicio, conv, mensajes.length])
 
   useEffect(() => {
-    finRef.current?.scrollIntoView({ behavior: 'smooth' })
+    finRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [mensajes.length])
 
   if (!grupo) {
@@ -1027,7 +1027,7 @@ const Ajustes: React.FC<{ servicio: ServicioChat; alVolver: () => void }> = ({
           ‹
         </button>
         <div className="lector-titulo">
-          <strong>⚙️ Ajustes de CHAT</strong>
+          <strong>⚙️ Ajustes de chat</strong>
           <span>{yo?.nombre}</span>
         </div>
       </div>
@@ -1156,7 +1156,7 @@ const Ajustes: React.FC<{ servicio: ServicioChat; alVolver: () => void }> = ({
       <div className="tarjeta">
         <h3>Interruptor general</h3>
         <p>
-          Apagar CHAT detiene la cercanía y el buzón: la app vuelve a ser solo el lector, sin gasto
+          Apagar chat detiene la cercanía y el buzón: la app vuelve a ser solo el lector, sin gasto
           de batería. Tu identidad y tus mensajes se conservan en el teléfono.
         </p>
         <button
@@ -1165,7 +1165,7 @@ const Ajustes: React.FC<{ servicio: ServicioChat; alVolver: () => void }> = ({
             void servicio.desactivar().then(alVolver)
           }}
         >
-          Apagar CHAT
+          Apagar chat
         </button>
       </div>
     </div>

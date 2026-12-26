@@ -24,7 +24,7 @@ class FronteraChat extends React.Component<{ children: React.ReactNode }, { fall
     if (this.state.fallo) {
       return (
         <div className="lista">
-          <h2>💬 CHAT</h2>
+          <h2>💬 Chat</h2>
           <p>
             El chat tuvo un problema y se cerró. Tus Academias, tu Biblia y tu progreso están
             intactos: sigue estudiando y vuelve a intentarlo más tarde.
@@ -131,7 +131,7 @@ const App: React.FC = () => {
             <Suspense
               fallback={
                 <div className="lista">
-                  <h2>💬 CHAT</h2>
+                  <h2>💬 Chat</h2>
                   <p>Abriendo…</p>
                 </div>
               }
@@ -155,7 +155,7 @@ const App: React.FC = () => {
           <span className="ico">📖</span>Biblia
         </button>
         <button className={tab === 'chat' ? 'activo' : ''} onClick={() => setTab('chat')}>
-          <span className="ico">💬</span>CHAT
+          <span className="ico">💬</span>Chat
           {noLeidosChat > 0 && <span className="chat-contador pestana">{noLeidosChat}</span>}
         </button>
         <button className={tab === 'plan' ? 'activo' : ''} onClick={() => setTab('plan')}>

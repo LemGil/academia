@@ -807,3 +807,35 @@ button { font-family: inherit; }
   border: 2px solid var(--dorado);
 }
 .dialogo-botones .btn-primario:disabled { opacity: 0.5; }
+
+/* ---------- Accesibilidad y pulido (mejoras UI) ---------- */
+/* Foco visible: quien navega con teclado ve dónde está. */
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid var(--dorado-claro);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+/* Transiciones suaves y breves: la app se siente viva sin distraer. */
+.tarjeta, .btn-primario, .btn-secundario, .btn-nav, .btn-leido,
+.chip-marca, .pestanas button, .selector-version button,
+.rejilla-libros button, .rejilla-caps button, .lector-temas button {
+  transition: transform 120ms ease, background-color 160ms ease,
+              border-color 160ms ease, color 160ms ease, opacity 160ms ease;
+}
+.barra-progreso i, .termometro i { transition: width 350ms ease, background-color 160ms ease; }
+.dialogo { animation: dialogo-entra 160ms ease-out; }
+@keyframes dialogo-entra {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+/* Movimiento reducido: se respeta el ajuste del sistema. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

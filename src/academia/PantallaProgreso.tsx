@@ -15,11 +15,13 @@ import {
   type DatosProgreso,
 } from './niveles'
 import { cargarLeidos, reiniciarLeidos } from '../biblia/progresoBiblia'
+import { DialogoConfirmacion } from '../componentes/DialogoConfirmacion'
 
 export const PantallaProgreso: React.FC<{ academias: Academia[]; alAbrirAcademia: (id: string) => void }> = ({ academias, alAbrirAcademia }) => {
   const [leidosTemas, setLeidosTemas] = useState<Set<string>>(() => temasLeidos())
   const [leidosBiblia, setLeidosBiblia] = useState<Set<string>>(() => cargarLeidos())
   const [datos, setDatos] = useState<DatosProgreso>(() => cargarDatosProgreso())
+  const [confirmandoReinicio, setConfirmandoReinicio] = useState(false)
 
   const totalT = totalCodigos(academias)
   const nT = leidosTemas.size
@@ -39,14 +41,17 @@ export const PantallaProgreso: React.FC<{ academias: Academia[]; alAbrirAcademia
   }, [catalogo, datos])
 
   const reiniciarTodo = () => {
-    if (window.confirm('¿Borrar todo el progreso guardado en este teléfono?')) {
-      reiniciarProgresoTemas()
-      reiniciarProgresoFormacion()
-      reiniciarLeidos()
-      setLeidosTemas(new Set())
-      setLeidosBiblia(new Set())
-      setDatos(cargarDatosProgreso())
-    }
+    setConfirmandoReinicio(true)
+  }
+
+  const ejecutarReinicio = () => {
+    setConfirmandoReinicio(false)
+    reiniciarProgresoTemas()
+    reiniciarProgresoFormacion()
+    reiniciarLeidos()
+    setLeidosTemas(new Set())
+    setLeidosBiblia(new Set())
+    setDatos(cargarDatosProgreso())
   }
 
   return (
@@ -167,6 +172,16 @@ export const PantallaProgreso: React.FC<{ academias: Academia[]; alAbrirAcademia
         no solo leyendo: por eso el avance es por niveles.
       </p>
       <p className="nota-version">Las academias llegan por paquetes: impórtalas en la pestaña Academias.</p>
+      {confirmandoReinicio && (
+        <DialogoConfirmacion
+          titulo="Borrar progreso"
+          mensaje="¿Borrar todo el progreso guardado en este teléfono? Esta acción no se puede deshacer."
+          textoConfirmar="Borrar todo"
+          peligroso
+          onCancelar={() => setConfirmandoReinicio(false)}
+          onConfirmar={ejecutarReinicio}
+        />
+      )}
     </div>
   )
 }
