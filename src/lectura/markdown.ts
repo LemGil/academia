@@ -37,12 +37,6 @@ export const CALLOUT_TITULO: Record<ClaseCallout, string> = {
   tip: 'Aplicación Práctica',
   note: 'Nota Ministerial',
 }
-export const CALLOUT_ICONO: Record<ClaseCallout, string> = {
-  quote: '📖',
-  idea: '💡',
-  tip: '🎯',
-  note: '📌',
-}
 
 // ---------------------------------------------------------------------------
 // Directiva de alineación

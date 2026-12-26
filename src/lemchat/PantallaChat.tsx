@@ -18,6 +18,7 @@ import { codigoDeContacto } from './identidad'
 import { obtenerServicio, type ServicioChat } from './servicio'
 import { CONVERSACION_CANAL, conversacionDeGrupo, type Mensaje } from './tipos'
 import { haceCuanto } from './util'
+import { Icono } from '../componentes/Icono'
 
 interface Props {
   /** Archiva en la biblioteca un paquete ya verificado (lo pasa App). */
@@ -38,8 +39,8 @@ type Vista =
   | { tipo: 'grupo'; id: string }
 
 const ICONO_ESTADO: Record<Mensaje['estado'], string> = {
-  cola: '⏳ en cola',
-  enviado: '📤 enviado',
+  cola: 'en cola',
+  enviado: 'enviado',
   entregado: '✓ entregado',
 }
 
@@ -98,7 +99,7 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
   if (cargando) {
     return (
       <div className="lista">
-        <h2>💬 Chat</h2>
+        <h2><Icono nombre="chat" tamano={20} /> Chat</h2>
         <p>Abriendo…</p>
       </div>
     )
@@ -111,7 +112,7 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
   if (!estado.activado) {
     return (
       <div className="lista">
-        <h2>💬 Chat</h2>
+        <h2><Icono nombre="chat" tamano={20} /> Chat</h2>
         <div className="tarjeta">
           <h3>Chat está apagado</h3>
           <p>
@@ -170,14 +171,14 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
 
   return (
     <div className="lista">
-      <h2>💬 Chat</h2>
+      <h2><Icono nombre="chat" tamano={20} /> Chat</h2>
       <p className="chat-yo">
-        👤 Tú eres: <strong>{estado.identidad?.nombre}</strong>
+        <Icono nombre="persona" tamano={16} /> Tú eres: <strong>{estado.identidad?.nombre}</strong>
       </p>
       <p className="chat-estado-via">{servicio.textoEstadoVias()}</p>
 
       <button className="tarjeta chat-fijada" onClick={() => setVista({ tipo: 'canal' })}>
-        <div className="num">📣 Canal del maestro</div>
+        <div className="num"><Icono nombre="aviso" tamano={15} /> Canal del maestro</div>
         <h3>
           TEMAS APOSTÓLICOS
           {noLeidosCanal > 0 && <span className="chat-contador">{noLeidosCanal}</span>}
@@ -203,7 +204,7 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
             onClick={() => setVista({ tipo: 'conversacion', clave: c.clavePublica })}
           >
             <h3>
-              {c.esMaestro ? '📣 ' : '👤 '}
+              {c.esMaestro ? <><Icono nombre="aviso" tamano={15} /> </> : <><Icono nombre="persona" tamano={15} /> </>}
               {c.nombre}
               {noLeidos > 0 && <span className="chat-contador">{noLeidos}</span>}
             </h3>
@@ -216,7 +217,7 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
         )
       })}
       <button className="btn-secundario" onClick={() => setVista({ tipo: 'agregar' })}>
-        ➕ Agregar contacto
+        <Icono nombre="persona" tamano={16} /> Agregar contacto
       </button>
 
       {(estado.grupos.length > 0 || estado.soyMaestro) && (
@@ -240,7 +241,7 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
                 onClick={() => setVista({ tipo: 'grupo', id: g.id })}
               >
                 <h3>
-                  📌 {g.nombre}
+                  <Icono nombre="academias" tamano={16} /> {g.nombre}
                   {noLeidos > 0 && <span className="chat-contador">{noLeidos}</span>}
                 </h3>
                 <p>
@@ -253,7 +254,7 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
           })}
           {estado.soyMaestro && (
             <button className="btn-secundario" onClick={() => setVista({ tipo: 'crear-grupo' })}>
-              ➕ Crear grupo
+              <Icono nombre="academias" tamano={16} /> Crear grupo
             </button>
           )}
         </>
@@ -303,7 +304,7 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
       })}
 
       <button className="btn-secundario" onClick={() => setVista({ tipo: 'ajustes' })}>
-        ⚙️ Ajustes de chat
+        <Icono nombre="ajustes" tamano={16} /> Ajustes de chat
       </button>
       <p className="nota-version">MensajeAcademia · v{version} — internet y cercanía Wi-Fi</p>
     </div>
@@ -328,7 +329,7 @@ const Activacion: React.FC<{ servicio: ServicioChat }> = ({ servicio }) => {
   }
   return (
     <div className="lista">
-      <h2>💬 Chat</h2>
+      <h2><Icono nombre="chat" tamano={20} /> Chat</h2>
       <div className="tarjeta">
         <h3>Bienvenido a LemChat</h3>
         <p>
@@ -339,7 +340,7 @@ const Activacion: React.FC<{ servicio: ServicioChat }> = ({ servicio }) => {
         <p>
           Al activar, las vías quedan <strong>activadas y verificadas desde el inicio</strong>:
           la pantalla siempre dice por qué vía vas y en qué estado va cada mensaje
-          (⏳ en cola · 📤 enviado · ✓ entregado). Sin vía, el mensaje espera en tu teléfono;
+          (en cola · enviado · entregado). Sin vía, el mensaje espera en tu teléfono;
           no se pierde.
         </p>
       </div>
@@ -443,7 +444,7 @@ const Conversacion: React.FC<{
       <div className="chat-borrar-zona">
         {!confirmarBorrar ? (
           <button className="btn-secundario" onClick={() => setConfirmarBorrar(true)}>
-            🗑 Borrar este contacto
+            <Icono nombre="eliminar" tamano={16} /> Borrar este contacto
           </button>
         ) : (
           <>
@@ -504,7 +505,7 @@ const Canal: React.FC<{
     try {
       await servicio.publicarAvisoCanal(avisoTexto)
       setAvisoTexto('')
-      setResultado('✅ Aviso publicado en el canal.')
+      setResultado('Aviso publicado en el canal.')
       setEsError(false)
     } catch (e) {
       setResultado(e instanceof Error ? e.message : 'No se pudo publicar el aviso.')
@@ -517,7 +518,7 @@ const Canal: React.FC<{
       await servicio.publicarEnsenanzaCanal(paqueteId, paqueteTexto)
       setPaqueteId('')
       setPaqueteTexto('')
-      setResultado('✅ Enseñanza publicada en el canal: llegará firmada y se archivará sola.')
+      setResultado('Enseñanza publicada en el canal: llegará firmada y se archivará sola.')
       setEsError(false)
     } catch (e) {
       setResultado(e instanceof Error ? e.message : 'No se pudo publicar la enseñanza.')
@@ -532,7 +533,7 @@ const Canal: React.FC<{
           ‹
         </button>
         <div className="lector-titulo">
-          <strong>📣 TEMAS APOSTÓLICOS</strong>
+          <strong><Icono nombre="aviso" tamano={16} /> TEMAS APOSTÓLICOS</strong>
           <span>Solo publica el maestro</span>
         </div>
       </div>
@@ -549,7 +550,7 @@ const Canal: React.FC<{
         return (
           <div key={m.id} className={`tarjeta${esNuevo ? ' mensaje-nuevo' : ''}`}>
             <div className="num">
-              {m.tipo === 'paquete' ? '📦 Enseñanza' : '📣 Aviso'}
+              {m.tipo === 'paquete' ? <><Icono nombre="vacio" tamano={14} /> Enseñanza</> : 'Aviso'}
               {esNuevo && <span className="chip-nuevo">● Nuevo</span>}
             </div>
             <p className={m.paqueteSinVerificar ? 'chat-aviso-error' : undefined}>{m.cuerpo}</p>
@@ -565,7 +566,7 @@ const Canal: React.FC<{
       {soyMaestro && (
         <>
           <div className="tarjeta">
-            <h3>📣 Publicar un aviso</h3>
+            <h3><Icono nombre="aviso" tamano={18} /> Publicar un aviso</h3>
             <p>Sale firmado con tu llave, por internet y por cercanía.</p>
             <textarea
               className="chat-entrada"
@@ -580,7 +581,7 @@ const Canal: React.FC<{
             </button>
           </div>
           <div className="tarjeta">
-            <h3>📦 Publicar una enseñanza</h3>
+            <h3><Icono nombre="vacio" tamano={18} /> Publicar una enseñanza</h3>
             <p>
               Pega el paquete (el .json de la academia) y su id. Viaja dentro del sobre
               firmado: en cada teléfono se verifica tu firma y se archiva solo.
@@ -607,7 +608,7 @@ const Canal: React.FC<{
             </button>
           </div>
           <div className="tarjeta">
-            <h3>🎓 Sello del encuentro</h3>
+            <h3><Icono nombre="concluida" tamano={18} /> Sello del encuentro</h3>
             <p>
               En el encuentro presencial, genera este código para la academia que van a
               concluir: cada alumno presente lo escanea desde su academia y queda
@@ -724,7 +725,7 @@ const CrearGrupo: React.FC<{ servicio: ServicioChat; alVolver: () => void }> = (
               checked={seleccion.includes(c.clavePublica)}
               onChange={() => alternar(c.clavePublica)}
             />{' '}
-            {c.esMaestro ? '📣 ' : '👤 '}
+            {c.esMaestro ? <><Icono nombre="aviso" tamano={15} /> </> : <><Icono nombre="persona" tamano={15} /> </>}
             {c.nombre}
           </label>
         ))}
@@ -771,7 +772,7 @@ const HiloGrupo: React.FC<{
             ‹
           </button>
           <div className="lector-titulo">
-            <strong>📌 Grupo</strong>
+            <strong><Icono nombre="academias" tamano={16} /> Grupo</strong>
           </div>
         </div>
         <p className="chat-nota">Este grupo ya no está en este teléfono.</p>
@@ -794,7 +795,7 @@ const HiloGrupo: React.FC<{
   const invitar = async (clave: string, nombreMiembro: string) => {
     try {
       await servicio.invitarMiembroGrupo(grupoId, clave)
-      setAviso(`✅ Invitación enviada a ${nombreMiembro}.`)
+      setAviso(`Invitación enviada a ${nombreMiembro}.`)
     } catch (e) {
       setAviso(e instanceof Error ? e.message : 'No se pudo invitar.')
     }
@@ -810,7 +811,7 @@ const HiloGrupo: React.FC<{
           ‹
         </button>
         <div className="lector-titulo">
-          <strong>📌 {grupo.nombre}</strong>
+          <strong><Icono nombre="academias" tamano={16} /> {grupo.nombre}</strong>
           <span>
             {grupo.academiaId ? `Academia: ${grupo.academiaId} · ` : ''}
             {grupo.miembros.length} miembros · escribe el maestro
@@ -853,7 +854,7 @@ const HiloGrupo: React.FC<{
             ) : (
               fueraDelGrupo.map((c) => (
                 <p key={c.clavePublica}>
-                  {c.esMaestro ? '📣 ' : '👤 '}
+                  {c.esMaestro ? <><Icono nombre="aviso" tamano={15} /> </> : <><Icono nombre="persona" tamano={15} /> </>}
                   {c.nombre}{' '}
                   <button
                     className="btn-secundario"
@@ -907,7 +908,7 @@ const AgregarContacto: React.FC<{ servicio: ServicioChat; alVolver: () => void }
   const agregar = async (texto?: string) => {
     try {
       const contacto = await servicio.agregarContactoPorCodigo((texto ?? codigo).trim())
-      setMensaje(`✅ ${contacto.nombre} agregado${contacto.esMaestro ? ' como maestro' : ''}.`)
+      setMensaje(`${contacto.nombre} agregado${contacto.esMaestro ? ' como maestro' : ''}.`)
       setEsError(false)
       setCodigo('')
     } catch (e) {
@@ -961,7 +962,7 @@ const AgregarContacto: React.FC<{ servicio: ServicioChat; alVolver: () => void }
           onClick={() => void escanear()}
           disabled={escaneando}
         >
-          {escaneando ? 'Abriendo la cámara…' : '📷 Escanear el QR con la cámara'}
+          {escaneando ? 'Abriendo la cámara…' : <><Icono nombre="escanear" tamano={16} /> Escanear el QR con la cámara</>}
         </button>
         <textarea
           className="chat-entrada chat-codigo"
@@ -995,7 +996,7 @@ const Ajustes: React.FC<{ servicio: ServicioChat; alVolver: () => void }> = ({
   const guardarNombre = async () => {
     try {
       await servicio.cambiarMiNombre(nombreNuevo)
-      setAvisoNombre('✅ Nombre actualizado en este teléfono.')
+      setAvisoNombre('Nombre actualizado en este teléfono.')
       setErrorNombre(false)
     } catch (e) {
       setAvisoNombre(e instanceof Error ? e.message : 'No se pudo cambiar el nombre.')
@@ -1012,7 +1013,7 @@ const Ajustes: React.FC<{ servicio: ServicioChat; alVolver: () => void }> = ({
     try {
       await servicio.importarLlaveMaestro(jsonMaestro)
       setJsonMaestro('')
-      setAvisoMaestro('✅ Llave importada: este teléfono ahora ES el maestro.')
+      setAvisoMaestro('Llave importada: este teléfono ahora ES el maestro.')
       setErrorMaestro(false)
     } catch (e) {
       setAvisoMaestro(e instanceof Error ? e.message : 'No se pudo importar la llave.')
@@ -1027,7 +1028,7 @@ const Ajustes: React.FC<{ servicio: ServicioChat; alVolver: () => void }> = ({
           ‹
         </button>
         <div className="lector-titulo">
-          <strong>⚙️ Ajustes de chat</strong>
+          <strong><Icono nombre="ajustes" tamano={16} /> Ajustes de chat</strong>
           <span>{yo?.nombre}</span>
         </div>
       </div>

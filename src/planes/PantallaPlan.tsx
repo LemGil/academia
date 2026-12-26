@@ -5,6 +5,7 @@ import {
 } from './planes'
 import { cargarLeidos } from '../biblia/progresoBiblia'
 import { DialogoConfirmacion } from '../componentes/DialogoConfirmacion'
+import { Icono } from '../componentes/Icono'
 
 interface Props {
   onIrACapitulo: (codigo: string, cap: number) => void
@@ -20,7 +21,7 @@ export const PantallaPlan: React.FC<Props> = ({ onIrACapitulo }) => {
   if (!idActivo) {
     return (
       <div className="lista">
-        <h2>📅 Elige tu plan de lectura</h2>
+        <h2><Icono nombre="plan" tamano={20} /> Elige tu plan de lectura</h2>
         <p style={{ color: '#cfc4a8', fontSize: 15, marginTop: -8 }}>
           ¿Qué plan quieres seguir este año?
         </p>
@@ -55,7 +56,7 @@ export const PantallaPlan: React.FC<Props> = ({ onIrACapitulo }) => {
 
   return (
     <div className="lista">
-      <h2>📅 {plan.nombre}</h2>
+      <h2><Icono nombre="plan" tamano={20} /> {plan.nombre}</h2>
       <p style={{ color: '#cfc4a8', fontSize: 14, marginTop: -8 }}>{plan.descripcion}</p>
 
       <div className="progreso-caja" style={{ marginBottom: 16 }}>

@@ -22,6 +22,7 @@ import { borrarPaqueteImportado, importarPaquete } from './paquetes'
 import { Lector } from '../lectura/Lector'
 import { DialogoConfirmacion } from '../componentes/DialogoConfirmacion'
 import { Markdown } from '../lectura/Markdown'
+import { Icono } from '../componentes/Icono'
 
 type Vista =
   | { tipo: 'lista' }
@@ -99,7 +100,7 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
     sincronizarDesbloqueos(academias)
     setSellando(false)
     setCodigoSello('')
-    setAviso({ ok: true, texto: `🎓 Academia concluida en el encuentro con el Maestro. ¡Bien hecho!` })
+    setAviso({ ok: true, texto: `Academia concluida en el encuentro con el Maestro. ¡Bien hecho!` })
   }
 
   const escanearSello = async (academia: Academia) => {
@@ -147,12 +148,12 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
       setAviso({
         ok: true,
         texto: r.esNueva
-          ? `📥 Academia importada: ${detalle}.`
-          : `📥 Academia actualizada: ${detalle}. Tu progreso se conserva.`,
+          ? `Academia importada: ${detalle}.`
+          : `Academia actualizada: ${detalle}. Tu progreso se conserva.`,
       })
       await alRefrescarCatalogo()
     } catch (err) {
-      setAviso({ ok: false, texto: `⚠️ No se pudo importar: ${err instanceof Error ? err.message : 'archivo no válido'}.` })
+      setAviso({ ok: false, texto: `No se pudo importar: ${err instanceof Error ? err.message : 'archivo no válido'}.` })
     }
   }
 
@@ -165,11 +166,11 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
     const esActualizacion = IDS_INCLUIDAS.has(a.id)
     try {
       await borrarPaqueteImportado(a.id)
-      setAviso({ ok: true, texto: esActualizacion ? '↩️ Actualización retirada: volvió la versión incluida.' : '🗑 Academia eliminada.' })
+      setAviso({ ok: true, texto: esActualizacion ? 'Actualización retirada: volvió la versión incluida.' : 'Academia eliminada.' })
       setVista({ tipo: 'lista' })
       await alRefrescarCatalogo()
     } catch {
-      setAviso({ ok: false, texto: '⚠️ No se pudo eliminar el paquete.' })
+      setAviso({ ok: false, texto: 'No se pudo eliminar el paquete.' })
     }
   }
 
@@ -181,7 +182,7 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
     const esLeido = leidos.has(codigo.id)
     return (
       <Lector
-        titulo={`🔓 ${codigo.titulo}`}
+        titulo={codigo.titulo}
         subtitulo={`${academia.numero} · ${academia.titulo}`}
         onAtras={() => setVista({ tipo: 'academia', id: academia.id })}
         leido={esLeido}
@@ -245,7 +246,7 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
         )}
         {estado === 'lista-encuentro' && !sellando && (
           <div className="tarjeta" style={{ cursor: 'default' }}>
-            <h3>🤝 Lista para el encuentro</h3>
+            <h3><Icono nombre="encuentro" tamano={19} /> Lista para el encuentro</h3>
             <p>
               Ya leíste y practicaste toda la academia. Solo falta el encuentro presencial
               con el Maestro: ahí te mostrará su código y lo escaneas para concluirla.
@@ -257,14 +258,14 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
         )}
         {estado === 'lista-encuentro' && sellando && (
           <div className="tarjeta" style={{ cursor: 'default' }}>
-            <h3>🎓 Sello del encuentro</h3>
+            <h3><Icono nombre="concluida" tamano={19} /> Sello del encuentro</h3>
             <p>Escanea el QR que el Maestro generó para esta academia, o pega su código de texto.</p>
             <button
               className="btn-primario"
               onClick={() => void escanearSello(academia)}
               disabled={escaneandoSello}
             >
-              {escaneandoSello ? 'Abriendo la cámara…' : '📷 Escanear el QR con la cámara'}
+              {escaneandoSello ? 'Abriendo la cámara…' : <><Icono nombre="escanear" tamano={17} /> Escanear el QR con la cámara</>}
             </button>
             <textarea
               className="chat-entrada chat-codigo"
@@ -316,7 +317,7 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
         })}
         {esImportada && (
           <button className="btn-secundario" style={{ marginTop: 16 }} onClick={() => alBorrarImportada(academia)}>
-            {esActualizacion ? '🗑 Quitar actualización (vuelve la incluida)' : '🗑 Eliminar academia'}
+            {esActualizacion ? <><Icono nombre="eliminar" tamano={16} /> Quitar actualización (vuelve la incluida)</> : <><Icono nombre="eliminar" tamano={16} /> Eliminar academia</>}
           </button>
         )}
       </div>
@@ -325,9 +326,9 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
 
   return (
     <div className="lista">
-      <h2>📚 Academias</h2>
+      <h2><Icono nombre="academias" tamano={20} /> Academias</h2>
       <button className="btn-secundario" onClick={() => entradaArchivo.current?.click()}>
-        📥 Importar paquete de academia
+        <Icono nombre="importar" tamano={18} /> Importar paquete de academia
       </button>
       <input
         ref={entradaArchivo}
@@ -354,7 +355,7 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
       )}
       {academias.length === 0 && (
         <div className="tarjeta" style={{ cursor: 'default', textAlign: 'center', padding: '28px 20px' }}>
-          <div style={{ fontSize: 40 }}>📭</div>
+          <div style={{ fontSize: 40, color: 'var(--dorado)' }}><Icono nombre="vacio" tamano={40} /></div>
           <h3>Todavía no tienes academias</h3>
           <p>
             Esta app se instala sin enseñanzas: tú decides qué estudiar.
@@ -369,16 +370,16 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
         return (
           <div key={grupo.nombre}>
             <div className="nivel-cabecera">
-              <h3>{grupo.orden === null ? '📦' : '🎚️'} {grupo.nombre}</h3>
+              <h3>{grupo.orden === null ? <Icono nombre="vacio" tamano={18} /> : <Icono nombre="nivel" tamano={18} />} {grupo.nombre}</h3>
               <span className={`chip-estado nivel-${resumen.estado}`}>
                 {grupo.orden === null
                   ? 'Siempre abierto'
                   : resumen.estado === 'bloqueado'
-                    ? '🔒 Bloqueado'
+                    ? 'Bloqueado'
                     : resumen.estado === 'concluido'
-                      ? '✅ Nivel concluido'
+                      ? 'Nivel concluido'
                       : resumen.estado === 'espera-encuentro'
-                        ? '🤝 En espera de encuentros'
+                        ? 'En espera de encuentros'
                         : `${resumen.nConcluidas}/${resumen.totalAcademias} concluidas`}
               </span>
             </div>
@@ -403,7 +404,7 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
                   <div key={a.id} className="tarjeta bloqueada">
                     <span className="num">{a.numero}</span>
                     <h3>{a.titulo}</h3>
-                    <p>🔒 Se abre al concluir todas las academias del nivel anterior.</p>
+                    <p><Icono nombre="bloqueada" tamano={15} /> Se abre al concluir todas las academias del nivel anterior.</p>
                   </div>
                 )
               }
@@ -413,7 +414,7 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
                   className={`tarjeta estado-${est}`}
                   onClick={() => setVista({ tipo: 'academia', id: a.id })}
                 >
-                  {est === 'concluida' && <span className="sello-medallon">🎓</span>}
+                  {est === 'concluida' && <span className="sello-medallon"><Icono nombre="concluida" /></span>}
                   <span className="num">{a.numero}</span>
                   <h3>{a.titulo}</h3>
                   <p>

@@ -1,6 +1,6 @@
 import React from 'react'
+import { Icono, type NombreIcono } from '../componentes/Icono'
 import {
-  CALLOUT_ICONO,
   parsearEnLinea,
   parsearMarkdown,
   type BloqueMd,
@@ -38,6 +38,13 @@ function dibujarSegmentos(segs: Segmento[], keyBase: string): React.ReactNode[] 
 const enLinea = (texto: string, keyBase: string): React.ReactNode[] =>
   dibujarSegmentos(parsearEnLinea(texto), keyBase)
 
+const CALLOUT_ICONO_SVG: Record<BloqueMd extends { clase: infer C } ? C : never, NombreIcono> = {
+  quote: 'biblia',
+  idea: 'idea',
+  tip: 'aplicar',
+  note: 'nota',
+}
+
 function dibujarBloque(b: BloqueMd, k: number): React.ReactNode {
   switch (b.tipo) {
     case 'titulo': {
@@ -68,7 +75,7 @@ function dibujarBloque(b: BloqueMd, k: number): React.ReactNode {
       return (
         <div key={k} className={`nota-bloque nota-${b.clase}`}>
           <div className="nota-titulo">
-            {CALLOUT_ICONO[b.clase]} {b.titulo}
+            <Icono nombre={CALLOUT_ICONO_SVG[b.clase]} tamano={17} /> {b.titulo}
           </div>
           {b.parrafos.map((p, j) => (
             <p key={j}>{enLinea(p, `n-${k}-${j}`)}</p>
