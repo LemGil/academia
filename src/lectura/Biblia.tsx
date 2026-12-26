@@ -537,6 +537,9 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
         </div>
         <p className="nota-version">
           {VERSIONES_BIBLIA.find((v) => v.id === version)?.nombre} · incluida en la app, sin internet
+          {VERSIONES_BIBLIA.find((v) => v.id === version)?.licencia
+            ? ` · ${VERSIONES_BIBLIA.find((v) => v.id === version)?.licencia}`
+            : ''}
         </p>
       </div>
       {avisoFlotante}
