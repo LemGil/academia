@@ -300,6 +300,7 @@ button { font-family: inherit; }
 
 /* ---------- Biblia ---------- */
 .selector-version { display: flex; gap: 8px; padding: 12px 14px 0; max-width: 720px; margin: 0 auto; }
+.lista .selector-version { padding: 0; margin: 0 0 10px; max-width: none; }
 .selector-version button {
   flex: 1;
   background: rgba(255,255,255,0.06);
@@ -356,6 +357,7 @@ button { font-family: inherit; }
 }
 .rejilla-caps button.leido { background: rgba(201,162,39,0.25); border-color: var(--dorado); color: var(--dorado-claro); }
 .buscador { padding: 12px 14px 0; max-width: 720px; margin: 0 auto; }
+.lista .buscador { padding: 0; margin: 0 0 10px; max-width: none; }
 .buscador input {
   width: 100%;
   background: rgba(255,255,255,0.07);

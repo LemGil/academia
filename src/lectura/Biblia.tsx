@@ -482,18 +482,18 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
   const visibles = testamento === 'AT' ? at : nt
   return (
     <div>
-      <SelectorVersion actual={version} alCambiar={cambiarVersion} />
-      <div className="buscador">
-        <input
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && irReferencia()}
-          placeholder="Ir a: Juan 3:16"
-          enterKeyHint="go"
-        />
-      </div>
-      <div className="lista" style={{ paddingTop: 4 }}>
+      <div className="lista" style={{ paddingTop: 16 }}>
         <h2><Icono nombre="biblia" tamano={20} /> Biblia</h2>
+        <SelectorVersion actual={version} alCambiar={cambiarVersion} />
+        <div className="buscador">
+          <input
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && irReferencia()}
+            placeholder="Ir a: Juan 3:16"
+            enterKeyHint="go"
+          />
+        </div>
         <button className="btn-revelados" onClick={() => setVista({ tipo: 'revelados' })}>
           <><Icono nombre="guardar" relleno tamano={17} /> Versículos Revelados{revelados.length > 0 ? ` (${revelados.length})` : ''}</>
         </button>
