@@ -91,6 +91,14 @@ const App: React.FC = () => {
     setTab('academias')
   }
 
+  // Inicio / Información (v1.8.5): secciones INTERNAS de la pestaña
+  // Academias — las 5 pestañas no cambian. Inicio solo navega.
+  const irASeccionInicio = (seccion: 'biblia' | 'plan' | 'progreso' | 'revelados') => {
+    if (seccion === 'biblia' || seccion === 'revelados') setTab('biblia')
+    else if (seccion === 'plan') setTab('plan')
+    else setTab('progreso')
+  }
+
   // --- LemChat: contador de no leídos y puente de entrega firmada ---
   const [noLeidosChat, setNoLeidosChat] = useState(0)
   useEffect(() => {
@@ -124,6 +132,8 @@ const App: React.FC = () => {
             alRefrescarCatalogo={refrescarCatalogo}
             destino={destinoAcademia}
             verificarSello={verificarSello}
+            alIrACapitulo={irACapitulo}
+            alIrASeccion={irASeccionInicio}
           />
         )}
         {tab === 'biblia' && <Biblia destino={destino} />}
