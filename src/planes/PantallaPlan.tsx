@@ -4,6 +4,7 @@ import {
   diaDeHoy, diaCompletado, resumenLecturas, capitulosDelDia, reiniciarPlan,
 } from './planes'
 import { cargarLeidos } from '../biblia/progresoBiblia'
+import { DialogoConfirmacion } from '../componentes/DialogoConfirmacion'
 
 interface Props {
   onIrACapitulo: (codigo: string, cap: number) => void
@@ -13,6 +14,7 @@ export const PantallaPlan: React.FC<Props> = ({ onIrACapitulo }) => {
   const [leidos] = useState<Set<string>>(() => cargarLeidos())
   const [verTodos, setVerTodos] = useState(false)
   const [idActivo, setIdActivo] = useState<string | null>(() => planActivo())
+  const [confirmacion, setConfirmacion] = useState<'cambiar' | 'reiniciar' | null>(null)
 
   // ---- Selector de plan (al iniciar) ----
   if (!idActivo) {
@@ -113,28 +115,38 @@ export const PantallaPlan: React.FC<Props> = ({ onIrACapitulo }) => {
 
       <button
         className="btn-secundario"
-        onClick={() => {
-          if (window.confirm(`¿Cambiar de plan? (No se borra lo que ya leíste)`)) {
-            quitarPlan()
-            setIdActivo(null)
-            setVerTodos(false)
-          }
-        }}
+        onClick={() => setConfirmacion('cambiar')}
       >
         Cambiar de plan
       </button>
       <button
         className="btn-secundario"
-        onClick={() => {
-          if (window.confirm('¿Empezar este plan desde el día 1? (No se borra lo leído)')) {
-            reiniciarPlan(plan)
-            window.location.reload()
-          }
-        }}
+        onClick={() => setConfirmacion('reiniciar')}
       >
         Empezar este plan de nuevo
       </button>
       <p className="nota-version">El día avanza solo con el calendario · funciona sin internet</p>
+      {confirmacion && (
+        <DialogoConfirmacion
+          titulo={confirmacion === 'cambiar' ? 'Cambiar de plan' : 'Empezar de nuevo'}
+          mensaje={confirmacion === 'cambiar'
+            ? '¿Cambiar de plan? No se borra lo que ya leíste.'
+            : '¿Empezar este plan desde el día 1? No se borra lo leído.'}
+          textoConfirmar={confirmacion === 'cambiar' ? 'Cambiar de plan' : 'Empezar de nuevo'}
+          onCancelar={() => setConfirmacion(null)}
+          onConfirmar={() => {
+            if (confirmacion === 'cambiar') {
+              quitarPlan()
+              setIdActivo(null)
+              setVerTodos(false)
+            } else {
+              reiniciarPlan(plan)
+              window.location.reload()
+            }
+            setConfirmacion(null)
+          }}
+        />
+      )}
     </div>
   )
 }

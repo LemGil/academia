@@ -20,6 +20,7 @@ import {
 } from './niveles'
 import { borrarPaqueteImportado, importarPaquete } from './paquetes'
 import { Lector } from '../lectura/Lector'
+import { DialogoConfirmacion } from '../componentes/DialogoConfirmacion'
 import { Markdown } from '../lectura/Markdown'
 
 type Vista =
@@ -46,6 +47,7 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
   const [practicados, setPracticados] = useState<Set<string>>(() => temasPracticados())
   const [concluidas, setConcluidas] = useState(() => conclusiones())
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null)
+  const [confirmandoBorrado, setConfirmandoBorrado] = useState<Academia | null>(null)
   const [sellando, setSellando] = useState(false)
   const [codigoSello, setCodigoSello] = useState('')
   const [errorSello, setErrorSello] = useState('')
@@ -155,11 +157,12 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
   }
 
   const alBorrarImportada = async (a: Academia) => {
+    setConfirmandoBorrado(a)
+  }
+
+  const ejecutarBorrado = async (a: Academia) => {
+    setConfirmandoBorrado(null)
     const esActualizacion = IDS_INCLUIDAS.has(a.id)
-    const mensaje = esActualizacion
-      ? `¿Quitar la actualización de «${a.titulo}»? Volverá la versión incluida en la app.`
-      : `¿Eliminar la academia «${a.titulo}»?`
-    if (!window.confirm(mensaje)) return
     try {
       await borrarPaqueteImportado(a.id)
       setAviso({ ok: true, texto: esActualizacion ? '↩️ Actualización retirada: volvió la versión incluida.' : '🗑 Academia eliminada.' })
@@ -433,6 +436,18 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
           </div>
         )
       })}
+      {confirmandoBorrado && (
+        <DialogoConfirmacion
+          titulo={IDS_INCLUIDAS.has(confirmandoBorrado.id) ? 'Quitar actualización' : 'Eliminar academia'}
+          mensaje={IDS_INCLUIDAS.has(confirmandoBorrado.id)
+            ? `¿Quitar la actualización de «${confirmandoBorrado.titulo}»? Volverá la versión incluida en la app.`
+            : `¿Eliminar la academia «${confirmandoBorrado.titulo}»?`}
+          textoConfirmar={IDS_INCLUIDAS.has(confirmandoBorrado.id) ? 'Quitar actualización' : 'Eliminar'}
+          peligroso
+          onCancelar={() => setConfirmandoBorrado(null)}
+          onConfirmar={() => void ejecutarBorrado(confirmandoBorrado)}
+        />
+      )}
     </div>
   )
 }
