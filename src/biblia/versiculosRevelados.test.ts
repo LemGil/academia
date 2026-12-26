@@ -27,10 +27,19 @@ describe('Versículos Revelados', () => {
     expect(estaGuardado(idRevelado('rv1909', 'JHN', 3, 16, 18))).toBe(true)
   })
 
-  it('el mismo pasaje en otra versión es otro guardado', () => {
+  // Regla v1.8.4 (pedido de LemGil): el pasaje es uno solo en todas
+  // las versiones. Guardarlo en otra versión NO lo duplica: actualiza
+  // su versión y su nota, y conserva la fecha original.
+  it('el mismo pasaje en otra versión es el mismo guardado', () => {
     guardarRevelado('rv1909', 'JHN', 3, 16, 16, '')
-    guardarRevelado('vbl', 'JHN', 3, 16, 16, '')
-    expect(cargarRevelados()).toHaveLength(2)
+    guardarRevelado('vbl', 'JHN', 3, 16, 16, 'mi nota')
+    const lista = cargarRevelados()
+    expect(lista).toHaveLength(1)
+    expect(lista[0].version).toBe('vbl')
+    expect(lista[0].nota).toBe('mi nota')
+    expect(lista[0].id).toBe(idRevelado('vbl', 'JHN', 3, 16, 16))
+    expect(estaGuardado(idRevelado('vbl', 'JHN', 3, 16, 16))).toBe(true)
+    expect(estaGuardado(idRevelado('rv1909', 'JHN', 3, 16, 16))).toBe(false)
   })
 
   it('guardar dos veces el mismo pasaje actualiza la nota, no duplica', () => {
