@@ -17,6 +17,7 @@ import {
 import { cargarLeidos, reiniciarLeidos } from '../biblia/progresoBiblia'
 import { DialogoConfirmacion } from '../componentes/DialogoConfirmacion'
 import { Icono } from '../componentes/Icono'
+import { construirHistorial, etiquetaFecha } from '../inicio/historial'
 
 export const PantallaProgreso: React.FC<{ academias: Academia[]; alAbrirAcademia: (id: string) => void }> = ({ academias, alAbrirAcademia }) => {
   const [leidosTemas, setLeidosTemas] = useState<Set<string>>(() => temasLeidos())
@@ -163,6 +164,33 @@ export const PantallaProgreso: React.FC<{ academias: Academia[]; alAbrirAcademia
           </div>
         )
       })}
+
+      {/* Historial (v1.8.5): solo hechos con fecha real guardada —
+          conclusiones selladas y versículos revelados. El resto del
+          progreso sin fecha se muestra arriba como estado actual. */}
+      <h3 style={{ color: 'var(--dorado)', margin: '20px 4px 10px' }}>
+        <Icono nombre="historial" tamano={18} /> Historial
+      </h3>
+      {construirHistorial(academias).length === 0 ? (
+        <p style={{ color: '#8f8468', fontSize: 13, marginTop: 0 }}>
+          Todavía no hay hechos con fecha para mostrar. Cuando concluyas una
+          academia en el encuentro o guardes un Versículo Revelado, aparecerá
+          aquí con su fecha.
+        </p>
+      ) : (
+        construirHistorial(academias).map((e, i) => (
+          <div key={i} className="evento-historial">
+            <div className="punto">
+              <Icono nombre={e.tipo === 'conclusion' ? 'concluida' : 'guardar'} tamano={17} />
+            </div>
+            <div>
+              <p className="t">{e.titulo}</p>
+              <p className="d">{e.detalle}</p>
+              <p className="f">{etiquetaFecha(e.fecha)}</p>
+            </div>
+          </div>
+        ))
+      )}
 
       <button className="btn-secundario" onClick={reiniciarTodo}>
         Borrar progreso del teléfono

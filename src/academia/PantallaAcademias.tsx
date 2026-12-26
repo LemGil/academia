@@ -23,11 +23,17 @@ import { Lector } from '../lectura/Lector'
 import { DialogoConfirmacion } from '../componentes/DialogoConfirmacion'
 import { Markdown } from '../lectura/Markdown'
 import { Icono } from '../componentes/Icono'
+import { PantallaInicio } from '../inicio/PantallaInicio'
+import { PantallaInformacion } from '../inicio/PantallaInformacion'
 
 type Vista =
   | { tipo: 'lista' }
   | { tipo: 'academia'; id: string }
   | { tipo: 'lector'; codigoId: string }
+  // Secciones internas (v1.8.5): Inicio e Información viven dentro de
+  // la pestaña Academias, que se mantiene tal cual en la barra inferior.
+  | { tipo: 'inicio' }
+  | { tipo: 'informacion' }
 
 interface Props {
   academias: Academia[]
@@ -38,11 +44,14 @@ interface Props {
   /** Verifica el sello del encuentro presencial (lo pasa App; carga
    *  LemChat de forma perezosa solo al sellar). */
   verificarSello: (texto: string) => Promise<{ academiaId: string; encuentro: string } | null>
+  /** Inicio (v1.8.5): navegar a un capítulo de la Biblia o a otra pestaña. */
+  alIrACapitulo: (codigo: string, cap: number) => void
+  alIrASeccion: (seccion: 'biblia' | 'plan' | 'progreso' | 'revelados') => void
 }
 
 const IDS_INCLUIDAS = new Set(ACADEMIAS_INCLUIDAS.map((a) => a.id))
 
-export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRefrescarCatalogo, destino, verificarSello }) => {
+export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRefrescarCatalogo, destino, verificarSello, alIrACapitulo, alIrASeccion }) => {
   const [vista, setVista] = useState<Vista>({ tipo: 'lista' })
   const [leidos, setLeidos] = useState<Set<string>>(() => temasLeidos())
   const [practicados, setPracticados] = useState<Set<string>>(() => temasPracticados())
@@ -172,6 +181,23 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
     } catch {
       setAviso({ ok: false, texto: 'No se pudo eliminar el paquete.' })
     }
+  }
+
+  // Secciones internas (v1.8.5): Inicio e Información no reemplazan
+  // la lista de Academias; son vistas propias a las que se vuelve con ‹.
+  if (vista.tipo === 'inicio') {
+    return (
+      <PantallaInicio
+        alIrACapitulo={alIrACapitulo}
+        alIrASeccion={alIrASeccion}
+        alVolverAcademias={() => setVista({ tipo: 'lista' })}
+        alAbrirInformacion={() => setVista({ tipo: 'informacion' })}
+      />
+    )
+  }
+
+  if (vista.tipo === 'informacion') {
+    return <PantallaInformacion alVolver={() => setVista({ tipo: 'inicio' })} />
   }
 
   if (vista.tipo === 'lector' && contenido && 'codigo' in contenido) {
@@ -327,6 +353,9 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
   return (
     <div className="lista">
       <h2><Icono nombre="academias" tamano={20} /> Academias</h2>
+      <button className="btn-secundario" style={{ marginRight: 8 }} onClick={() => setVista({ tipo: 'inicio' })}>
+        <Icono nombre="inicio" tamano={18} /> Inicio
+      </button>
       <button className="btn-secundario" onClick={() => entradaArchivo.current?.click()}>
         <Icono nombre="importar" tamano={18} /> Importar paquete de academia
       </button>
