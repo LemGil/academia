@@ -16,6 +16,7 @@ import { dibujarTarjeta, TEMAS_TARJETA, TemaTarjeta, temaTarjeta } from '../bibl
 import { Lector } from './Lector'
 import { irAlInicio } from './scroll'
 import type { DestinoBiblia } from '../App'
+import { Icono } from '../componentes/Icono'
 
 type VistaBiblia =
   | { tipo: 'libros' }
@@ -180,11 +181,11 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
       if (p) {
         setRevelados(guardarRevelado(p.version, p.codigo, p.capitulo, p.desde, p.hasta, notaTexto.trim()))
         setSeleccion(new Set())
-        setAviso('Guardado en Versículos Revelados ⭐')
+        setAviso('Guardado en Versículos Revelados')
       }
     } else {
       setRevelados(editarNota(dialogoNota.id, notaTexto.trim()))
-      setAviso('Nota guardada ⭐')
+      setAviso('Nota guardada')
     }
     setDialogoNota(null)
   }
@@ -192,13 +193,13 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
   const compartirPasaje = async (r: VersiculoRevelado, versos: string[]) => {
     const ok = await compartirTexto(textoParaCompartir(r, versos), referenciaRevelado(r))
     if (!ok && await copiarTexto(textoParaCompartir(r, versos))) {
-      setAviso('Copiado: pégalo donde quieras 📋')
+      setAviso('Copiado: pégalo donde quieras')
     }
   }
 
   const copiarPasaje = async (r: VersiculoRevelado, versos: string[]) => {
     if (await copiarTexto(textoParaCompartir(r, versos))) {
-      setAviso('Copiado 📋')
+      setAviso('Copiado')
     }
   }
 
@@ -269,7 +270,7 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
     <div className="dialogo-fondo" onClick={() => setDialogoNota(null)}>
       <div className="dialogo" onClick={(e) => e.stopPropagation()}>
         <h3>
-          ⭐ {dialogoNota.modo === 'guardar'
+          <Icono nombre="guardar" relleno tamano={18} /> {dialogoNota.modo === 'guardar'
             ? referenciaRevelado(pasajeSeleccionado()!)
             : dialogoNota.referencia}
         </h3>
@@ -289,7 +290,7 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
         />
         <div className="dialogo-botones">
           <button className="btn-nav" onClick={() => setDialogoNota(null)}>Cancelar</button>
-          <button className="btn-primario" onClick={confirmarNota}>Guardar ⭐</button>
+          <button className="btn-primario" onClick={confirmarNota}><Icono nombre="guardar" relleno tamano={16} /> Guardar</button>
         </div>
       </div>
     </div>
@@ -300,7 +301,7 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
   const dialogoTarjetaJsx = dialogoTarjeta && (
     <div className="dialogo-fondo" onClick={() => setDialogoTarjeta(null)}>
       <div className="dialogo tarjeta-dialogo" onClick={(e) => e.stopPropagation()}>
-        <h3>🖼️ {referenciaRevelado(dialogoTarjeta.r)}</h3>
+        <h3><Icono nombre="tarjeta" tamano={18} /> {referenciaRevelado(dialogoTarjeta.r)}</h3>
         {vistaPrevia
           ? <img className="tarjeta-previa" src={vistaPrevia} alt="Vista previa de la tarjeta" />
           : <p className="nota-version">Creando la tarjeta…</p>}
@@ -321,7 +322,7 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
         <div className="dialogo-botones">
           <button className="btn-nav" onClick={() => setDialogoTarjeta(null)}>Cancelar</button>
           <button className="btn-primario" disabled={!blobTarjeta} onClick={compartirTarjeta}>
-            📤 Compartir
+            <Icono nombre="compartir" tamano={16} /> Compartir
           </button>
         </div>
       </div>
@@ -336,7 +337,7 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
     const ant = vista.cap > 1 ? vista.cap - 1 : null
     const sig = vista.cap < total ? vista.cap + 1 : null
     const pasaje = pasajeSeleccionado()
-    // Versículos ya guardados en este capítulo: llevan su ⭐ en
+    // Versículos ya guardados en este capítulo: llevan su estrella en
     // todas las versiones (v1.8.4): el pasaje marcado es uno solo,
     // se haya guardado en la versión que se haya guardado.
     const guardadosAqui = new Set<number>()
@@ -374,21 +375,21 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
             return (
               <p key={i} className={clases} onClick={() => alternarSeleccion(n)}>
                 <span className="n">{n}</span>{v}
-                {guardadosAqui.has(n) && <span className="estrella"> ⭐</span>}
+                {guardadosAqui.has(n) && <span className="estrella"> <Icono nombre="guardar" relleno /></span>}
               </p>
             )
           })}
           {versiculos !== null && seleccion.size === 0 && (
-            <p className="pista-seleccion">Toca un versículo para marcarlo ⭐</p>
+            <p className="pista-seleccion">Toca un versículo para marcarlo <Icono nombre="guardar" relleno tamano={13} /></p>
           )}
         </Lector>
         {pasaje && versiculos !== null && (
           <div className="barra-seleccion">
             <span className="barra-ref">{referenciaRevelado(pasaje)}</span>
-            <button onClick={abrirGuardar}>⭐ Guardar</button>
-            <button onClick={() => abrirTarjeta(pasaje, versiculos)}>🖼️ Tarjeta</button>
-            <button onClick={() => compartirPasaje(pasaje, versiculos)}>📤</button>
-            <button onClick={() => copiarPasaje(pasaje, versiculos)}>📋</button>
+            <button onClick={abrirGuardar}><Icono nombre="guardar" tamano={16} /> Guardar</button>
+            <button onClick={() => abrirTarjeta(pasaje, versiculos)}><Icono nombre="tarjeta" tamano={16} /> Tarjeta</button>
+            <button onClick={() => compartirPasaje(pasaje, versiculos)} aria-label="Compartir pasaje"><Icono nombre="compartir" tamano={16} /></button>
+            <button onClick={() => copiarPasaje(pasaje, versiculos)} aria-label="Copiar pasaje"><Icono nombre="copiar" tamano={16} /></button>
             <button aria-label="Cerrar selección" onClick={() => setSeleccion(new Set())}>✕</button>
           </div>
         )}
@@ -404,7 +405,7 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
     return (
       <div className="lista">
         <button className="btn-nav" onClick={() => setVista({ tipo: 'libros' })}>‹ Biblia</button>
-        <h2 style={{ marginTop: 12 }}>⭐ Versículos Revelados</h2>
+        <h2 style={{ marginTop: 12 }}><Icono nombre="guardar" relleno tamano={20} /> Versículos Revelados</h2>
         {revelados.length === 0 && (
           <p className="nota-version">
             Todavía no tienes ninguno. Lee un capítulo, toca el versículo
@@ -419,26 +420,26 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
               </span>
               <span className="revelado-texto">«{textosRevelados[r.id] ?? '…'}»</span>
               {r.nota
-                ? <span className="revelado-nota">📝 {r.nota}</span>
+                ? <span className="revelado-nota"><Icono nombre="nota" tamano={14} /> {r.nota}</span>
                 : <span className="revelado-nota vacia">Sin nota todavía</span>}
             </button>
             <div className="revelado-acciones">
               <button onClick={async () => {
                 const vs = await obtenerCapitulo(r.version, r.codigo, r.capitulo).catch(() => [])
                 abrirTarjeta(r, vs)
-              }}>🖼️ Tarjeta</button>
+              }}><Icono nombre="tarjeta" tamano={16} /> Tarjeta</button>
               <button onClick={async () => {
                 const vs = await obtenerCapitulo(r.version, r.codigo, r.capitulo).catch(() => [])
                 compartirPasaje(r, vs)
-              }}>📤 Texto</button>
+              }}><Icono nombre="compartir" tamano={16} /> Texto</button>
               <button onClick={() => {
                 setNotaTexto(r.nota)
                 setDialogoNota({ modo: 'editar', id: r.id, referencia: referenciaRevelado(r), texto: textosRevelados[r.id] ?? '' })
-              }}>📝 Nota</button>
+              }}><Icono nombre="nota" tamano={16} /> Nota</button>
               <button onClick={() => {
                 setRevelados(quitarRevelado(r.id))
                 setAviso('Quitado de Versículos Revelados')
-              }}>🗑️ Quitar</button>
+              }}><Icono nombre="eliminar" tamano={16} /> Quitar</button>
             </div>
           </div>
         ))}
@@ -481,20 +482,20 @@ export const Biblia: React.FC<{ destino?: DestinoBiblia | null }> = ({ destino }
   const visibles = testamento === 'AT' ? at : nt
   return (
     <div>
-      <SelectorVersion actual={version} alCambiar={cambiarVersion} />
-      <div className="buscador">
-        <input
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && irReferencia()}
-          placeholder="Ir a: Juan 3:16"
-          enterKeyHint="go"
-        />
-      </div>
-      <div className="lista" style={{ paddingTop: 4 }}>
-        <h2>📖 Biblia</h2>
+      <div className="lista" style={{ paddingTop: 16 }}>
+        <h2><Icono nombre="biblia" tamano={20} /> Biblia</h2>
+        <SelectorVersion actual={version} alCambiar={cambiarVersion} />
+        <div className="buscador">
+          <input
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && irReferencia()}
+            placeholder="Ir a: Juan 3:16"
+            enterKeyHint="go"
+          />
+        </div>
         <button className="btn-revelados" onClick={() => setVista({ tipo: 'revelados' })}>
-          ⭐ Versículos Revelados{revelados.length > 0 ? ` (${revelados.length})` : ''}
+          <><Icono nombre="guardar" relleno tamano={17} /> Versículos Revelados{revelados.length > 0 ? ` (${revelados.length})` : ''}</>
         </button>
         <div className="pestanas-testamento" role="tablist">
           <button

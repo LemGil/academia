@@ -176,8 +176,8 @@ export function resumenNivel(grupo: GrupoNivel, datos: DatosProgreso): ResumenNi
 
 /** Texto visible de cada estado de academia. */
 export const TEXTO_ESTADO_ACADEMIA: Record<EstadoAcademia, string> = {
-  bloqueada: '🔒 Bloqueada',
-  'en-curso': '📖 En curso',
-  'lista-encuentro': '🤝 Lista para el encuentro',
-  concluida: '✅ Concluida',
+  bloqueada: 'Bloqueada',
+  'en-curso': 'En curso',
+  'lista-encuentro': 'Lista para el encuentro',
+  concluida: 'Concluida',
 }

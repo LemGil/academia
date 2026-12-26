@@ -16,6 +16,7 @@ import {
 } from './niveles'
 import { cargarLeidos, reiniciarLeidos } from '../biblia/progresoBiblia'
 import { DialogoConfirmacion } from '../componentes/DialogoConfirmacion'
+import { Icono } from '../componentes/Icono'
 
 export const PantallaProgreso: React.FC<{ academias: Academia[]; alAbrirAcademia: (id: string) => void }> = ({ academias, alAbrirAcademia }) => {
   const [leidosTemas, setLeidosTemas] = useState<Set<string>>(() => temasLeidos())
@@ -56,7 +57,7 @@ export const PantallaProgreso: React.FC<{ academias: Academia[]; alAbrirAcademia
 
   return (
     <div className="lista">
-      <h2>📊 Mi progreso</h2>
+      <h2><Icono nombre="progreso" tamano={20} /> Mi progreso</h2>
       <div className="progreso-resumen">
         <div className="progreso-caja">
           <div className="grande">{nT}/{totalT}</div>
@@ -74,13 +75,13 @@ export const PantallaProgreso: React.FC<{ academias: Academia[]; alAbrirAcademia
 
       {academias.length > 0 && (
         <p className="resumen-estados">
-          <span className="estado-texto estado-concluida">✅ {conteoEstados.concluida} concluidas</span>
+          <span className="estado-texto estado-concluida"><Icono nombre="concluida" tamano={14} /> {conteoEstados.concluida} concluidas</span>
           {' · '}
-          <span className="estado-texto estado-lista-encuentro">🤝 {conteoEstados['lista-encuentro']} listas para el encuentro</span>
+          <span className="estado-texto estado-lista-encuentro"><Icono nombre="encuentro" tamano={14} /> {conteoEstados['lista-encuentro']} listas para el encuentro</span>
           {' · '}
-          <span className="estado-texto estado-en-curso">📖 {conteoEstados['en-curso']} en curso</span>
+          <span className="estado-texto estado-en-curso"><Icono nombre="biblia" tamano={14} /> {conteoEstados['en-curso']} en curso</span>
           {' · '}
-          <span className="estado-texto estado-bloqueada">🔒 {conteoEstados.bloqueada} bloqueadas</span>
+          <span className="estado-texto estado-bloqueada"><Icono nombre="bloqueada" tamano={14} /> {conteoEstados.bloqueada} bloqueadas</span>
         </p>
       )}
 
@@ -100,15 +101,15 @@ export const PantallaProgreso: React.FC<{ academias: Academia[]; alAbrirAcademia
         return (
           <div key={grupo.nombre} style={{ marginBottom: 18 }}>
             <div className="nivel-cabecera">
-              <h3>{grupo.orden === null ? '📦' : '🎚️'} {grupo.nombre}</h3>
+              <h3>{grupo.orden === null ? <Icono nombre="vacio" tamano={18} /> : <Icono nombre="nivel" tamano={18} />} {grupo.nombre}</h3>
               <span className={`chip-estado nivel-${resumen.estado}`}>
                 {resumen.estado === 'bloqueado'
-                  ? '🔒 Bloqueado'
+                  ? 'Bloqueado'
                   : resumen.estado === 'concluido'
-                    ? '✅ Concluido'
+                    ? 'Concluido'
                     : resumen.estado === 'espera-encuentro'
-                      ? '🤝 Espera encuentros'
-                      : '📖 En curso'}
+                      ? 'Espera encuentros'
+                      : 'En curso'}
               </span>
             </div>
             <div className="termometro">

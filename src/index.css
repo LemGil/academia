@@ -300,6 +300,7 @@ button { font-family: inherit; }
 
 /* ---------- Biblia ---------- */
 .selector-version { display: flex; gap: 8px; padding: 12px 14px 0; max-width: 720px; margin: 0 auto; }
+.lista .selector-version { padding: 0; margin: 0 0 10px; max-width: none; }
 .selector-version button {
   flex: 1;
   background: rgba(255,255,255,0.06);
@@ -356,6 +357,7 @@ button { font-family: inherit; }
 }
 .rejilla-caps button.leido { background: rgba(201,162,39,0.25); border-color: var(--dorado); color: var(--dorado-claro); }
 .buscador { padding: 12px 14px 0; max-width: 720px; margin: 0 auto; }
+.lista .buscador { padding: 0; margin: 0 0 10px; max-width: none; }
 .buscador input {
   width: 100%;
   background: rgba(255,255,255,0.07);
@@ -839,3 +841,15 @@ button { font-family: inherit; }
   }
 }
 
+
+/* ---------- Iconos SVG propios ---------- */
+.icono-svg { width: 1em; height: 1em; stroke-width: 1.8; flex: none; vertical-align: -0.18em; }
+.pestanas button .ico .icono-svg { width: 24px; height: 24px; }
+.pestanas button .ico { display: inline-flex; line-height: 0; }
+h2 .icono-svg, h3 .icono-svg { width: 0.95em; height: 0.95em; margin-right: 2px; }
+.btn-primario .icono-svg, .btn-secundario .icono-svg, .btn-nav .icono-svg,
+.barra-seleccion button .icono-svg, .revelado-acciones button .icono-svg,
+.chip-estado .icono-svg { vertical-align: -0.22em; }
+.sello-medallon .icono-svg { width: 24px; height: 24px; color: #9fd48a; }
+.versiculo .estrella .icono-svg { width: 0.9em; height: 0.9em; color: var(--dorado); }
+.aviso-flotante .icono-svg { width: 1em; height: 1em; }

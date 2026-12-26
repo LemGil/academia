@@ -2,6 +2,7 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react
 import { PantallaAcademias } from './academia/PantallaAcademias'
 import { PantallaProgreso } from './academia/PantallaProgreso'
 import { PantallaPlan } from './planes/PantallaPlan'
+import { Icono } from './componentes/Icono'
 import { Biblia } from './lectura/Biblia'
 import { Academia, ACADEMIAS_INCLUIDAS } from './academia/contenido'
 import { cargarCatalogo, importarPaquete } from './academia/paquetes'
@@ -24,7 +25,7 @@ class FronteraChat extends React.Component<{ children: React.ReactNode }, { fall
     if (this.state.fallo) {
       return (
         <div className="lista">
-          <h2>💬 Chat</h2>
+          <h2><Icono nombre="chat" tamano={20} /> Chat</h2>
           <p>
             El chat tuvo un problema y se cerró. Tus Academias, tu Biblia y tu progreso están
             intactos: sigue estudiando y vuelve a intentarlo más tarde.
@@ -131,7 +132,7 @@ const App: React.FC = () => {
             <Suspense
               fallback={
                 <div className="lista">
-                  <h2>💬 Chat</h2>
+                  <h2><Icono nombre="chat" tamano={20} /> Chat</h2>
                   <p>Abriendo…</p>
                 </div>
               }
@@ -149,20 +150,20 @@ const App: React.FC = () => {
       </div>
       <nav className="pestanas">
         <button className={tab === 'academias' ? 'activo' : ''} onClick={() => setTab('academias')}>
-          <span className="ico">📚</span>Academias
+          <span className="ico"><Icono nombre="academias" /></span>Academias
         </button>
         <button className={tab === 'biblia' ? 'activo' : ''} onClick={() => setTab('biblia')}>
-          <span className="ico">📖</span>Biblia
+          <span className="ico"><Icono nombre="biblia" /></span>Biblia
         </button>
         <button className={tab === 'chat' ? 'activo' : ''} onClick={() => setTab('chat')}>
-          <span className="ico">💬</span>Chat
+          <span className="ico"><Icono nombre="chat" /></span>Chat
           {noLeidosChat > 0 && <span className="chat-contador pestana">{noLeidosChat}</span>}
         </button>
         <button className={tab === 'plan' ? 'activo' : ''} onClick={() => setTab('plan')}>
-          <span className="ico">📅</span>Plan
+          <span className="ico"><Icono nombre="plan" /></span>Plan
         </button>
         <button className={tab === 'progreso' ? 'activo' : ''} onClick={() => setTab('progreso')}>
-          <span className="ico">📊</span>Progreso
+          <span className="ico"><Icono nombre="progreso" /></span>Progreso
         </button>
       </nav>
     </div>
