@@ -54,6 +54,6 @@ export const PantallaInformacion: React.FC<{ alVolver: () => void }> = ({ alVolv
       </p>
     </div>
 
-    <p className="nota-version">Información es una sección interna: ninguna pestaña cambia de lugar.</p>
+    <p className="nota-version">Información se abre desde Inicio, que aparece solo al iniciar la aplicación.</p>
   </div>
 )
