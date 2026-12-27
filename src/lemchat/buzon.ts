@@ -18,7 +18,15 @@ import { firmarTexto, verificarTexto } from './identidad'
 import { bytesAHex, textoABytes } from './util'
 import { DIRECCION_CANAL } from './tipos'
 
-export type TipoFilaBuzon = 'texto' | 'paquete' | 'recibo' | 'aviso' | 'invitacion-grupo' | 'grupo'
+export type TipoFilaBuzon =
+  | 'texto'
+  | 'paquete'
+  | 'recibo'
+  | 'aviso'
+  | 'invitacion-grupo'
+  | 'grupo'
+  | 'solicitud'
+  | 'respuesta-solicitud'
 
 export interface FilaBuzon {
   id?: string

@@ -14,6 +14,8 @@
 //   { tipo: 'grupo',   grupo, id, cifrado, firma }  — mensaje de grupo (Fase D)
 //   { tipo: 'biblioteca-ofrezco', ids }             — el maestro ofrece su biblioteca (v1.7.3)
 //   { tipo: 'biblioteca-pido', ids }                — el alumno pide las que le faltan (v1.7.3)
+//   { tipo: 'solicitud', id, nombre, esMaestro, firma }   — solicitud de contacto (v1.8.6)
+//   { tipo: 'respuesta-solicitud', id, aceptada, nombre, esMaestro, firma } — aceptar/rechazar (v1.8.6)
 
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 import type { ModoCercania } from './tipos'
@@ -96,6 +98,15 @@ export type CargaUtil =
   | { tipo: 'grupo'; grupo: string; id: string; cifrado: string; firma: string }
   | { tipo: 'biblioteca-ofrezco'; ids: string[] }
   | { tipo: 'biblioteca-pido'; ids: string[] }
+  | { tipo: 'solicitud'; id: string; nombre: string; esMaestro: boolean; firma: string }
+  | {
+      tipo: 'respuesta-solicitud'
+      id: string
+      aceptada: boolean
+      nombre: string
+      esMaestro: boolean
+      firma: string
+    }
 
 export function leerCargaUtil(datos: string): CargaUtil | null {
   try {

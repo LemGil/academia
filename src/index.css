@@ -509,6 +509,10 @@ button { font-family: inherit; }
 }
 .chat-escribir .chat-entrada { margin-bottom: 0; flex: 1; }
 .chat-enviar { padding: 10px 18px; font-size: 15px; }
+.solicitud-contacto { border-color: var(--dorado); background: rgba(201, 162, 39, 0.12); }
+.solicitud-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.solicitud-acciones .btn-primario, .solicitud-acciones .btn-secundario { flex: 1; }
+.solicitud-rechazar { border-color: rgba(255, 120, 110, 0.55); color: #ffb0a8; }
 
 /* --- Formación por niveles y sello del encuentro (v1.7) --- */
 .nivel-cabecera {

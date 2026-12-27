@@ -26,6 +26,7 @@ import { crearSelloTexto, leerSello, selloEsValido } from './sello'
 import {
   clavePublicaDe,
   crearIdentidad,
+  esClavePublicaValida,
   firmarTexto,
   leerCodigoDeContacto,
   verificarTexto,
@@ -47,6 +48,7 @@ import {
   type Grupo,
   type Mensaje,
   type ModoCercania,
+  type SolicitudContacto,
 } from './tipos'
 import { idAleatorio } from './util'
 import type { Academia } from '../academia/contenido'
@@ -110,6 +112,23 @@ function leerInvitacionGrupo(texto: string): InvitacionGrupo | null {
  *  fila del buzón que firme por él: la firma viaja en la carga misma). */
 export function textoFirmadoGrupo(grupoId: string, mensajeId: string, cifrado: string): string {
   return `lemchat-grupo-v1|${grupoId}|${mensajeId}|${cifrado}`
+}
+
+/** Lo que se firma en una solicitud de contacto por cercanía (v1.8.6):
+ *  sin fila de buzón que firme, la firma viaja en la carga misma.
+ *  Incluye el id para que una solicitud capturada no sirva dos veces. */
+export function textoFirmadoSolicitud(id: string, nombre: string, esMaestro: boolean): string {
+  return `lemchat-solicitud-v1|${id}|${nombre}|${esMaestro ? 'maestro' : 'persona'}`
+}
+
+/** Lo que se firma en la respuesta a una solicitud (aceptar/rechazar). */
+export function textoFirmadoRespuestaSolicitud(
+  id: string,
+  aceptada: boolean,
+  nombre: string,
+  esMaestro: boolean,
+): string {
+  return `lemchat-respuesta-solicitud-v1|${id}|${aceptada ? 'aceptada' : 'rechazada'}|${nombre}|${esMaestro ? 'maestro' : 'persona'}`
 }
 
 export class ServicioChat {
@@ -362,7 +381,272 @@ export class ServicioChat {
     await this.repo.actualizar((e) => {
       e.contactos = e.contactos.filter((c) => c.clavePublica !== clavePublica)
       e.mensajes = e.mensajes.filter((m) => m.conversacion !== clavePublica)
+      e.solicitudes = (e.solicitudes ?? []).filter((s) => s.clavePublica !== clavePublica)
     })
+    await this.tocar()
+  }
+
+  // ------------------------------------- solicitudes de contacto (v1.8.6)
+
+  solicitudesEntrantes(): SolicitudContacto[] {
+    return (this.datos().solicitudes ?? []).filter((s) => s.direccion === 'entrante')
+  }
+
+  solicitudSaliente(clavePublica: string): SolicitudContacto | undefined {
+    return (this.datos().solicitudes ?? []).find(
+      (s) => s.clavePublica === clavePublica && s.direccion === 'saliente',
+    )
+  }
+
+  solicitudEntrante(clavePublica: string): SolicitudContacto | undefined {
+    return (this.datos().solicitudes ?? []).find(
+      (s) => s.clavePublica === clavePublica && s.direccion === 'entrante',
+    )
+  }
+
+  /**
+   * Envía una solicitud de contacto (v1.8.6): la otra persona la recibe
+   * (por cercanía si está cerca, si no por el buzón) y decide aceptar o
+   * rechazar. Nadie queda agregado hasta aceptar. Si no hay vía ahora,
+   * la solicitud queda guardada como pendiente y se reintenta sola al
+   * sincronizar. El QR/código sigue existiendo como respaldo.
+   */
+  async enviarSolicitud(
+    claveDestino: string,
+    nombreDestino?: string,
+    esMaestroDestino = false,
+  ): Promise<void> {
+    const yo = this.datos().identidad
+    if (!yo) throw new Error('primero activa CHAT')
+    if (!this.datos().activado) throw new Error('primero activa CHAT')
+    if (!esClavePublicaValida(claveDestino)) {
+      throw new Error('esa clave no es válida para enviar una solicitud')
+    }
+    if (claveDestino === yo.clavePublica) throw new Error('no puedes enviarte una solicitud a ti mismo')
+    if (this.datos().contactos.some((c) => c.clavePublica === claveDestino)) {
+      throw new Error('esa persona ya es tu contacto')
+    }
+    const nombre = (nombreDestino ?? '').trim() || 'Teléfono cercano'
+    const ya = this.solicitudSaliente(claveDestino)
+    if (!ya) {
+      await this.repo.actualizar((e) => {
+        e.solicitudes = [
+          ...(e.solicitudes ?? []).filter(
+            (s) => !(s.clavePublica === claveDestino && s.direccion === 'saliente'),
+          ),
+          {
+            clavePublica: claveDestino,
+            nombre,
+            esMaestro: esMaestroDestino,
+            direccion: 'saliente',
+            ts: Date.now(),
+            enviada: false,
+          },
+        ]
+      })
+    }
+    await this.intentarEnviarSolicitud(claveDestino)
+    await this.tocar()
+  }
+
+  /** Intenta sacar una solicitud saliente por la mejor vía. Devuelve si salió. */
+  private async intentarEnviarSolicitud(claveDestino: string): Promise<boolean> {
+    const yo = this.datos().identidad
+    const saliente = this.solicitudSaliente(claveDestino)
+    if (!yo || !saliente || saliente.enviada) return !!saliente?.enviada
+    const id = idAleatorio('sol')
+    // 1) Cercanía: si está presente ahora, con firma en la carga.
+    const par = this.presencia.porClave(claveDestino, Date.now())
+    if (this.cercania && par) {
+      try {
+        const firma = firmarTexto(
+          yo.clavePrivada,
+          textoFirmadoSolicitud(id, yo.nombre, !!this.datos().soyMaestro),
+        )
+        await this.cercania.enviar({
+          endpointId: par.endpointId,
+          datos: JSON.stringify({
+            tipo: 'solicitud',
+            id,
+            nombre: yo.nombre,
+            esMaestro: !!this.datos().soyMaestro,
+            firma,
+          }),
+        })
+        await this.marcarSolicitudEnviada(claveDestino)
+        return true
+      } catch {
+        // Se prueba el buzón.
+      }
+    }
+    // 2) Buzón por internet: fila firmada (la firma del buzón autentica).
+    if (this.buzon.configurado()) {
+      try {
+        await this.buzon.enviar(
+          firmarFila(yo.clavePrivada, {
+            de: yo.clavePublica,
+            para: claveDestino,
+            tipo: 'solicitud',
+            cuerpo: JSON.stringify({
+              id,
+              nombre: yo.nombre,
+              esMaestro: !!this.datos().soyMaestro,
+            }),
+          }),
+        )
+        this.internet = 'ok'
+        await this.marcarSolicitudEnviada(claveDestino)
+        return true
+      } catch {
+        this.internet = 'error'
+      }
+    }
+    return false
+  }
+
+  private async marcarSolicitudEnviada(clavePublica: string): Promise<void> {
+    await this.repo.actualizar((e) => {
+      const s = (e.solicitudes ?? []).find(
+        (x) => x.clavePublica === clavePublica && x.direccion === 'saliente',
+      )
+      if (s) s.enviada = true
+    })
+  }
+
+  /**
+   * Responde a una solicitud entrante (v1.8.6). Aceptar agrega a la otra
+   * persona aquí Y le avisa con una respuesta firmada, para que también
+   * me agregue a mí: el contacto queda mutuo solo con el sí de ambos
+   * lados del consentimiento. Rechazar borra la entrante y avisa, para
+   * que la saliente del otro no quede colgando.
+   */
+  async responderSolicitud(claveOrigen: string, aceptada: boolean): Promise<void> {
+    const yo = this.datos().identidad
+    if (!yo) throw new Error('primero activa CHAT')
+    const entrante = this.solicitudEntrante(claveOrigen)
+    if (!entrante) throw new Error('esa solicitud ya no está pendiente')
+    if (aceptada) {
+      await this.agregarContacto({
+        nombre: entrante.nombre,
+        clavePublica: claveOrigen,
+        esMaestro: entrante.esMaestro,
+      })
+    }
+    await this.repo.actualizar((e) => {
+      e.solicitudes = (e.solicitudes ?? []).filter(
+        (s) => !(s.clavePublica === claveOrigen && s.direccion === 'entrante'),
+      )
+    })
+    await this.enviarRespuestaSolicitud(claveOrigen, aceptada)
+    await this.tocar()
+  }
+
+  private async enviarRespuestaSolicitud(claveDestino: string, aceptada: boolean): Promise<void> {
+    const yo = this.datos().identidad
+    if (!yo) return
+    const id = idAleatorio('resp')
+    const par = this.presencia.porClave(claveDestino, Date.now())
+    if (this.cercania && par) {
+      try {
+        const firma = firmarTexto(
+          yo.clavePrivada,
+          textoFirmadoRespuestaSolicitud(id, aceptada, yo.nombre, !!this.datos().soyMaestro),
+        )
+        await this.cercania.enviar({
+          endpointId: par.endpointId,
+          datos: JSON.stringify({
+            tipo: 'respuesta-solicitud',
+            id,
+            aceptada,
+            nombre: yo.nombre,
+            esMaestro: !!this.datos().soyMaestro,
+            firma,
+          }),
+        })
+        return
+      } catch {
+        // Se prueba el buzón.
+      }
+    }
+    if (this.buzon.configurado()) {
+      try {
+        await this.buzon.enviar(
+          firmarFila(yo.clavePrivada, {
+            de: yo.clavePublica,
+            para: claveDestino,
+            tipo: 'respuesta-solicitud',
+            cuerpo: JSON.stringify({
+              id,
+              aceptada,
+              nombre: yo.nombre,
+              esMaestro: !!this.datos().soyMaestro,
+            }),
+          }),
+        )
+        this.internet = 'ok'
+      } catch {
+        this.internet = 'error'
+      }
+    }
+  }
+
+  /** Registra una solicitud entrante YA autenticada. Si ya somos
+   *  contactos, no molesta. Duplicadas: una sola, con el nombre fresco. */
+  private async registrarSolicitudEntrante(
+    claveOrigen: string,
+    nombre: string,
+    esMaestro: boolean,
+  ): Promise<void> {
+    const yo = this.datos().identidad
+    if (!yo || claveOrigen === yo.clavePublica) return
+    if (!esClavePublicaValida(claveOrigen)) return
+    const limpio = nombre.trim()
+    if (!limpio) return
+    if (this.datos().contactos.some((c) => c.clavePublica === claveOrigen)) return
+    await this.repo.actualizar((e) => {
+      const lista = e.solicitudes ?? []
+      const i = lista.findIndex(
+        (s) => s.clavePublica === claveOrigen && s.direccion === 'entrante',
+      )
+      const nueva: SolicitudContacto = {
+        clavePublica: claveOrigen,
+        nombre: limpio,
+        esMaestro,
+        direccion: 'entrante',
+        ts: Date.now(),
+      }
+      if (i >= 0) lista[i] = nueva
+      else lista.push(nueva)
+      e.solicitudes = lista
+    })
+  }
+
+  /** Procesa la respuesta a MI solicitud: si aceptó, lo agrego y borro la
+   *  saliente; si rechazó, borro la saliente. Sin saliente pendiente,
+   *  una respuesta suelta no crea contactos de la nada. */
+  private async procesarRespuestaSolicitud(
+    claveOrigen: string,
+    aceptada: boolean,
+    nombre: string,
+    esMaestro: boolean,
+  ): Promise<void> {
+    if (!this.solicitudSaliente(claveOrigen)) return
+    await this.repo.actualizar((e) => {
+      e.solicitudes = (e.solicitudes ?? []).filter(
+        (s) => !(s.clavePublica === claveOrigen && s.direccion === 'saliente'),
+      )
+    })
+    if (aceptada) {
+      const limpio = nombre.trim()
+      if (limpio) {
+        await this.agregarContacto({
+          nombre: limpio,
+          clavePublica: claveOrigen,
+          esMaestro,
+        })
+        return
+      }
+    }
     await this.tocar()
   }
 
@@ -857,6 +1141,12 @@ export class ServicioChat {
       if (m.conversacion.startsWith('grupo:')) await this.intentarPublicarGrupo(m)
       else await this.intentarEnviar(m)
     }
+    // v1.8.6: solicitudes de contacto que quedaron sin vía salen ahora.
+    for (const s of (estado.solicitudes ?? []).filter(
+      (x) => x.direccion === 'saliente' && !x.enviada,
+    )) {
+      await this.intentarEnviarSolicitud(s.clavePublica)
+    }
     if (this.buzon.configurado()) {
       try {
         // Además de lo mío y el canal: las direcciones de MIS grupos.
@@ -946,6 +1236,45 @@ export class ServicioChat {
         }
       } catch {
         // Invitación dañada: se descarta en silencio, como manda el plan.
+      }
+      await this.borrarFilaSeguro(fila.id)
+    } else if (fila.tipo === 'solicitud') {
+      // Solicitud de contacto (v1.8.6): la fila ya verificó su firma
+      // Ed25519 arriba (filaEsAutentica). Se registra como entrante
+      // SOLO si el cuerpo trae un nombre válido; nadie se agrega aún.
+      try {
+        const datos = JSON.parse(fila.cuerpo) as {
+          nombre?: unknown
+          esMaestro?: unknown
+        }
+        if (typeof datos.nombre === 'string' && typeof datos.esMaestro === 'boolean') {
+          await this.registrarSolicitudEntrante(fila.de, datos.nombre, datos.esMaestro)
+        }
+      } catch {
+        // Cuerpo dañado: se recoge y se borra igual.
+      }
+      await this.borrarFilaSeguro(fila.id)
+    } else if (fila.tipo === 'respuesta-solicitud') {
+      try {
+        const datos = JSON.parse(fila.cuerpo) as {
+          aceptada?: unknown
+          nombre?: unknown
+          esMaestro?: unknown
+        }
+        if (
+          typeof datos.aceptada === 'boolean' &&
+          typeof datos.nombre === 'string' &&
+          typeof datos.esMaestro === 'boolean'
+        ) {
+          await this.procesarRespuestaSolicitud(
+            fila.de,
+            datos.aceptada,
+            datos.nombre,
+            datos.esMaestro,
+          )
+        }
+      } catch {
+        // Cuerpo dañado: se recoge y se borra igual.
       }
       await this.borrarFilaSeguro(fila.id)
     }
@@ -1264,6 +1593,13 @@ export class ServicioChat {
           if (g?.miembros.includes(carga.clave)) await this.intentarPublicarGrupo(m)
         }
       }
+      // v1.8.6: si hay una solicitud saliente sin enviar hacia él, sale
+      // ahora que ya sé su endpoint; y si me debe una respuesta a una
+      // solicitud que acepté/rechazé sin vía, no se reenvía (la respuesta
+      // solo viaja al momento de responder; el buzón la lleva si hay).
+      if (this.solicitudSaliente(carga.clave) && !this.solicitudSaliente(carga.clave)?.enviada) {
+        await this.intentarEnviarSolicitud(carga.clave)
+      }
       // Biblioteca al conectar (v1.7.3): si este teléfono es el del
       // maestro, ofrece su biblioteca a quien acaba de saludar.
       await this.ofrecerBiblioteca(endpointId)
@@ -1323,6 +1659,54 @@ export class ServicioChat {
       }
     } else if (carga.tipo === 'ack') {
       await this.marcarEstado(carga.id, 'entregado')
+    } else if (carga.tipo === 'solicitud') {
+      // Solicitud de contacto por cercanía (v1.8.6): vale solo si el
+      // par ES quien dice ser (su saludo hola trajo la clave) y la
+      // firma verifica con esa clave sobre id+nombre+esMaestro.
+      const par = this.presencia.porEndpoint(endpointId)
+      if (
+        par?.clavePublica &&
+        typeof carga.id === 'string' &&
+        carga.id &&
+        typeof carga.nombre === 'string' &&
+        typeof carga.esMaestro === 'boolean' &&
+        typeof carga.firma === 'string' &&
+        verificarTexto(
+          par.clavePublica,
+          carga.firma,
+          textoFirmadoSolicitud(carga.id, carga.nombre, carga.esMaestro),
+        )
+      ) {
+        await this.registrarSolicitudEntrante(par.clavePublica, carga.nombre, carga.esMaestro)
+      }
+    } else if (carga.tipo === 'respuesta-solicitud') {
+      const par = this.presencia.porEndpoint(endpointId)
+      if (
+        par?.clavePublica &&
+        typeof carga.id === 'string' &&
+        carga.id &&
+        typeof carga.aceptada === 'boolean' &&
+        typeof carga.nombre === 'string' &&
+        typeof carga.esMaestro === 'boolean' &&
+        typeof carga.firma === 'string' &&
+        verificarTexto(
+          par.clavePublica,
+          carga.firma,
+          textoFirmadoRespuestaSolicitud(
+            carga.id,
+            carga.aceptada,
+            carga.nombre,
+            carga.esMaestro,
+          ),
+        )
+      ) {
+        await this.procesarRespuestaSolicitud(
+          par.clavePublica,
+          carga.aceptada,
+          carga.nombre,
+          carga.esMaestro,
+        )
+      }
     } else if (carga.tipo === 'paquete') {
       await this.procesarSobreRecibido(carga.sobre)
     } else if (carga.tipo === 'aviso') {
