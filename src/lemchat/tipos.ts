@@ -22,6 +22,20 @@ export interface Contacto {
   agregadoEn: number
 }
 
+/** Solicitud de contacto pendiente (v1.8.6): nadie queda agregado sin
+ *  aceptar. `entrante`: alguien me la envió y puedo aceptarla o
+ *  rechazarla. `saliente`: yo la envié y espero su respuesta. */
+export interface SolicitudContacto {
+  clavePublica: string
+  nombre: string
+  esMaestro: boolean
+  direccion: 'entrante' | 'saliente'
+  ts: number
+  /** Saliente: true si ya salió por alguna vía (cercanía o buzón). Sin
+   *  vía queda pendiente y se reintenta al sincronizar. */
+  enviada?: boolean
+}
+
 export type TipoMensaje = 'texto' | 'aviso' | 'paquete'
 
 /** Estados honestos del diseño: en cola · enviado · entregado. */
@@ -90,6 +104,9 @@ export interface EstadoChat {
    *  no responde — las vías tienen prioridad y los radios no giran en
    *  vano. 'siempre': como antes de la v1.7.2. 'nunca': apagada. */
   cercaniaModo?: ModoCercania
+  /** Solicitudes de contacto pendientes (v1.8.6). Opcional por
+   *  compatibilidad con estados guardados anteriores. */
+  solicitudes?: SolicitudContacto[]
 }
 
 /** Modo de la cercanía (v1.7.2): ver `cercaniaModo` en EstadoChat. */
@@ -114,5 +131,6 @@ export function estadoChatVacio(): EstadoChat {
     grupos: [],
     gruposProcesados: [],
     soyMaestro: false,
+    solicitudes: [],
   }
 }

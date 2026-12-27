@@ -168,14 +168,71 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
 
   const noLeidosCanal = servicio.noLeidosDe(CONVERSACION_CANAL)
   const vias = servicio.estadoVias()
+  const entrantes = servicio.solicitudesEntrantes()
+  const salientes = (estado.solicitudes ?? []).filter((s) => s.direccion === 'saliente')
 
   return (
     <div className="lista">
-      <h2><Icono nombre="chat" tamano={20} /> Chat</h2>
+      <h2>
+        <Icono nombre="chat" tamano={20} /> Chat
+        {entrantes.length > 0 && <span className="chat-contador">{entrantes.length}</span>}
+      </h2>
       <p className="chat-yo">
         <Icono nombre="persona" tamano={16} /> Tú eres: <strong>{estado.identidad?.nombre}</strong>
       </p>
       <p className="chat-estado-via">{servicio.textoEstadoVias()}</p>
+
+      {entrantes.length > 0 && (
+        <>
+          <h3 className="chat-seccion">
+            Solicitudes de contacto{' '}
+            <span className="chat-contador">{entrantes.length}</span>
+          </h3>
+          <p className="chat-nota">
+            Alguien cercano quiere agregarte como contacto. Solo se agregará si aceptas; si
+            rechazas, no queda nada guardado.
+          </p>
+          {entrantes.map((s) => (
+            <div key={s.clavePublica} className="tarjeta solicitud-contacto">
+              <h3>
+                <Icono nombre="persona" tamano={16} /> {s.nombre}
+              </h3>
+              <p>Te envió una solicitud de contacto.</p>
+              <div className="solicitud-acciones">
+                <button
+                  className="btn-primario"
+                  onClick={() => void servicio.responderSolicitud(s.clavePublica, true)}
+                >
+                  Aceptar
+                </button>{' '}
+                <button
+                  className="btn-secundario solicitud-rechazar"
+                  onClick={() => void servicio.responderSolicitud(s.clavePublica, false)}
+                >
+                  Rechazar
+                </button>
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+      {salientes.length > 0 && (
+        <>
+          <h3 className="chat-seccion">Solicitudes enviadas</h3>
+          {salientes.map((s) => (
+            <div key={s.clavePublica} className="tarjeta">
+              <h3>
+                <Icono nombre="persona" tamano={16} /> {s.nombre}
+              </h3>
+              <p>
+                {s.enviada
+                  ? 'Solicitud enviada · esperando su respuesta…'
+                  : 'Solicitud en espera de vía · saldrá al sincronizar…'}
+              </p>
+            </div>
+          ))}
+        </>
+      )}
 
       <button className="tarjeta chat-fijada" onClick={() => setVista({ tipo: 'canal' })}>
         <div className="num"><Icono nombre="aviso" tamano={15} /> Canal del maestro</div>
@@ -285,6 +342,12 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
         const esContacto = par.clavePublica
           ? estado.contactos.some((c) => c.clavePublica === par.clavePublica)
           : false
+        const entranteDeEl = par.clavePublica
+          ? servicio.solicitudEntrante(par.clavePublica)
+          : undefined
+        const salienteAEl = par.clavePublica
+          ? servicio.solicitudSaliente(par.clavePublica)
+          : undefined
         return (
           <div key={par.endpointId} className="tarjeta chat-par">
             <h3>
@@ -297,6 +360,27 @@ export const PantallaChat: React.FC<Props> = ({ alArchivarPaquete, alAbrirAcadem
                 onClick={() => setVista({ tipo: 'conversacion', clave: par.clavePublica! })}
               >
                 Escribirle
+              </button>
+            )}
+            {par.clavePublica && !esContacto && presente && entranteDeEl && (
+              <p className="chat-nota">
+                Te envió una solicitud: acéptala o recházala arriba, en «Solicitudes de
+                contacto».
+              </p>
+            )}
+            {par.clavePublica && !esContacto && presente && !entranteDeEl && salienteAEl && (
+              <button className="btn-secundario" disabled>
+                Solicitud enviada · esperando…
+              </button>
+            )}
+            {par.clavePublica && !esContacto && presente && !entranteDeEl && !salienteAEl && (
+              <button
+                className="btn-primario"
+                onClick={() =>
+                  void servicio.enviarSolicitud(par.clavePublica!, par.nombre)
+                }
+              >
+                Enviar solicitud
               </button>
             )}
           </div>
@@ -905,14 +989,19 @@ const AgregarContacto: React.FC<{ servicio: ServicioChat; alVolver: () => void }
     [yo, soyMaestro],
   )
 
+  // v1.8.7: el código/QR ya NO agrega en silencio — envía una solicitud
+  // y la otra persona decide aceptar o rechazar. Así nadie queda
+  // agregado sin permiso, escanee lo que escanee. Vale a distancia
+  // (el código puede llegar por WhatsApp) porque la firma prueba la
+  // identidad, y en persona por cercanía.
   const agregar = async (texto?: string) => {
     try {
-      const contacto = await servicio.agregarContactoPorCodigo((texto ?? codigo).trim())
-      setMensaje(`${contacto.nombre} agregado${contacto.esMaestro ? ' como maestro' : ''}.`)
+      await servicio.enviarSolicitudPorCodigo((texto ?? codigo).trim())
+      setMensaje('Solicitud enviada. Quedarán agregados cuando esa persona acepte.')
       setEsError(false)
       setCodigo('')
     } catch (e) {
-      setMensaje(e instanceof Error ? e.message : 'No se pudo agregar.')
+      setMensaje(e instanceof Error ? e.message : 'No se pudo enviar la solicitud.')
       setEsError(true)
     }
   }
@@ -950,13 +1039,20 @@ const AgregarContacto: React.FC<{ servicio: ServicioChat; alVolver: () => void }
         <p>
           Este teléfono es: <strong>{yo?.nombre}</strong>
         </p>
-        <p>Muéstralo a quien te vaya a agregar: el QR o el código de texto valen igual.</p>
+        <p>
+          Muéstralo a quien quiera agregarte: le llegará una solicitud y tú decides si aceptas.
+          El QR o el código de texto valen igual, y pueden viajar por cualquier canal.
+        </p>
         <CodigoQR texto={miCodigo} />
         <textarea className="chat-entrada chat-codigo" readOnly value={miCodigo} rows={3} />
       </div>
       <div className="tarjeta">
-        <h3>Agregar con el código del otro</h3>
-        <p>Escanea su QR con la cámara, o pega aquí el código que te mostró: valen igual.</p>
+        <h3>Enviar solicitud con el código del otro</h3>
+        <p>
+          Escanea su QR con la cámara, o pega aquí el código que te mostró (puede llegarte por
+          WhatsApp u otro canal): le enviarás una solicitud y quedarán agregados solo cuando
+          acepte. Funciona aunque no estén cerca.
+        </p>
         <button
           className="btn-primario"
           onClick={() => void escanear()}
@@ -973,7 +1069,7 @@ const AgregarContacto: React.FC<{ servicio: ServicioChat; alVolver: () => void }
         />
         {mensaje && <p className={esError ? 'chat-error' : 'chat-ok'}>{mensaje}</p>}
         <button className="btn-primario" onClick={() => void agregar()}>
-          Agregar
+          Enviar solicitud
         </button>
       </div>
     </div>

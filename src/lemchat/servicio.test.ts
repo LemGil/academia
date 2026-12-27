@@ -3,7 +3,7 @@ import { Buzon, type FilaBuzon } from './buzon'
 import { CONVERSACION_CANAL, DIRECCION_CANAL, conversacionDeGrupo } from './tipos'
 import { crearSobrePaquete } from './entrega'
 import { firmarFila } from './buzon'
-import { crearIdentidad } from './identidad'
+import { codigoDeContacto, crearIdentidad } from './identidad'
 import { descifrarSimetrico, generarClaveSimetrica, sellar } from './cifrado'
 import { crearServicioParaPruebas, type ServicioChat } from './servicio'
 
@@ -503,5 +503,157 @@ describe('servicio: Fase D — maestro, canal y grupos', () => {
     const canal2 = maestroSvc.datos().mensajes.filter((m) => m.conversacion === CONVERSACION_CANAL)
     expect(canal2.filter((m) => m.tipo === 'aviso')).toHaveLength(1)
     expect(canal2.filter((m) => m.tipo === 'paquete')).toHaveLength(1)
+  })
+})
+
+describe('solicitud de contacto (v1.8.6)', () => {
+  async function parSinContactos(servidor: BuzonFalso) {
+    const a = crearServicioParaPruebas({ buzon: servidor })
+    const b = crearServicioParaPruebas({ buzon: servidor })
+    await a.activar('Lem')
+    await b.activar('Gil')
+    return {
+      a,
+      b,
+      idA: a.datos().identidad!,
+      idB: b.datos().identidad!,
+    }
+  }
+
+  it('aceptar por el buzón: nadie es contacto hasta aceptar; luego ambos se agregan mutuamente', async () => {
+    const servidor = new BuzonFalso()
+    const { a, b, idA, idB } = await parSinContactos(servidor)
+
+    await a.enviarSolicitud(idB.clavePublica, 'Gil')
+    expect(a.solicitudSaliente(idB.clavePublica)?.enviada).toBe(true)
+    expect(a.datos().contactos).toHaveLength(0)
+
+    await b.sincronizar()
+    expect(b.datos().contactos).toHaveLength(0)
+    expect(b.solicitudesEntrantes()).toHaveLength(1)
+    expect(b.solicitudesEntrantes()[0].clavePublica).toBe(idA.clavePublica)
+    expect(b.solicitudesEntrantes()[0].nombre).toBe('Lem')
+    expect(b.repo.contarNoLeidos()).toBe(1)
+
+    await b.responderSolicitud(idA.clavePublica, true)
+    expect(b.solicitudesEntrantes()).toHaveLength(0)
+    expect(b.datos().contactos.map((c) => c.clavePublica)).toEqual([idA.clavePublica])
+
+    await a.sincronizar()
+    expect(a.solicitudSaliente(idB.clavePublica)).toBeUndefined()
+    expect(a.datos().contactos.map((c) => c.clavePublica)).toEqual([idB.clavePublica])
+    expect(a.datos().contactos[0].nombre).toBe('Gil')
+    expect(servidor.filas).toHaveLength(0)
+  })
+
+  it('rechazar: no se crea ningún contacto y la saliente se limpia', async () => {
+    const servidor = new BuzonFalso()
+    const { a, b, idA, idB } = await parSinContactos(servidor)
+
+    await a.enviarSolicitud(idB.clavePublica, 'Gil')
+    await b.sincronizar()
+    await b.responderSolicitud(idA.clavePublica, false)
+    expect(b.datos().contactos).toHaveLength(0)
+    expect(b.solicitudesEntrantes()).toHaveLength(0)
+
+    await a.sincronizar()
+    expect(a.solicitudSaliente(idB.clavePublica)).toBeUndefined()
+    expect(a.datos().contactos).toHaveLength(0)
+    expect(servidor.filas).toHaveLength(0)
+  })
+
+  it('una solicitud con firma falsa se descarta y se borra, sin entrante', async () => {
+    const servidor = new BuzonFalso()
+    const { b, idA, idB } = await parSinContactos(servidor)
+    servidor.filas.push({
+      id: 'fila_sol_falsa',
+      de: idA.clavePublica,
+      para: idB.clavePublica,
+      tipo: 'solicitud',
+      cuerpo: '{"nombre":"Lem","esMaestro":false}',
+      firma: 'firma-inventada',
+    })
+    await b.sincronizar()
+    expect(b.solicitudesEntrantes()).toHaveLength(0)
+    expect(b.datos().contactos).toHaveLength(0)
+    expect(servidor.filas.find((f) => f.id === 'fila_sol_falsa')).toBeUndefined()
+  })
+
+  it('solicitudes duplicadas no duplican la entrante', async () => {
+    const servidor = new BuzonFalso()
+    const { a, b, idA, idB } = await parSinContactos(servidor)
+    await a.enviarSolicitud(idB.clavePublica, 'Gil')
+    // Segunda fila idéntica y bien firmada (reintento/retransmisión).
+    await servidor.enviar(
+      firmarFila(idA.clavePrivada, {
+        de: idA.clavePublica,
+        para: idB.clavePublica,
+        tipo: 'solicitud',
+        cuerpo: JSON.stringify({ nombre: 'Lem', esMaestro: false }),
+      }),
+    )
+    await b.sincronizar()
+    expect(b.solicitudesEntrantes()).toHaveLength(1)
+  })
+
+  it('sin vía: la solicitud queda pendiente (no enviada) y no se pierde', async () => {
+    const sinBuzon = new Buzon({ url: '', anonKey: '' })
+    const a = crearServicioParaPruebas({ buzon: sinBuzon })
+    const b = crearServicioParaPruebas({ buzon: sinBuzon })
+    await a.activar('Lem')
+    await b.activar('Gil')
+    const idB = b.datos().identidad!
+    await a.enviarSolicitud(idB.clavePublica, 'Gil')
+    const saliente = a.solicitudSaliente(idB.clavePublica)
+    expect(saliente).toBeDefined()
+    expect(saliente?.enviada).toBeFalsy()
+    // Y al sincronizar sin vía sigue pendiente, sin lanzar.
+    await a.sincronizar()
+    expect(a.solicitudSaliente(idB.clavePublica)).toBeDefined()
+  })
+
+  it('una respuesta aceptada sin solicitud saliente no crea contacto de la nada', async () => {
+    const servidor = new BuzonFalso()
+    const { a, b, idB } = await parSinContactos(servidor)
+    await servidor.enviar(
+      firmarFila(b.datos().identidad!.clavePrivada, {
+        de: idB.clavePublica,
+        para: a.datos().identidad!.clavePublica,
+        tipo: 'respuesta-solicitud',
+        cuerpo: JSON.stringify({ aceptada: true, nombre: 'Gil', esMaestro: false }),
+      }),
+    )
+    await a.sincronizar()
+    expect(a.datos().contactos).toHaveLength(0)
+  })
+
+  it('por código a distancia (v1.8.7): el QR/código envía solicitud, no agrega en silencio', async () => {
+    const servidor = new BuzonFalso()
+    const { a, b, idB } = await parSinContactos(servidor)
+    // Como si el código de Gil hubiera llegado por WhatsApp: solo trae
+    // su nombre y su clave pública, sin contacto previo ni cercanía.
+    const codigoDeGil = codigoDeContacto(idB, false)
+    await a.enviarSolicitudPorCodigo(codigoDeGil)
+    expect(a.datos().contactos).toHaveLength(0)
+    expect(a.solicitudSaliente(idB.clavePublica)?.nombre).toBe('Gil')
+    expect(a.solicitudSaliente(idB.clavePublica)?.enviada).toBe(true)
+
+    await b.sincronizar()
+    expect(b.datos().contactos).toHaveLength(0)
+    expect(b.solicitudesEntrantes()).toHaveLength(1)
+
+    await b.responderSolicitud(a.datos().identidad!.clavePublica, true)
+    await a.sincronizar()
+    expect(a.datos().contactos.map((c) => c.clavePublica)).toEqual([idB.clavePublica])
+    expect(b.datos().contactos).toHaveLength(1)
+  })
+
+  it('por código inválido o propio: se rechaza sin crear nada', async () => {
+    const servidor = new BuzonFalso()
+    const { a, idA } = await parSinContactos(servidor)
+    await expect(a.enviarSolicitudPorCodigo('lemchat1:no-es-un-codigo')).rejects.toThrow()
+    await expect(a.enviarSolicitudPorCodigo(codigoDeContacto(idA, false))).rejects.toThrow()
+    expect(a.datos().contactos).toHaveLength(0)
+    expect(a.datos().solicitudes ?? []).toHaveLength(0)
   })
 })

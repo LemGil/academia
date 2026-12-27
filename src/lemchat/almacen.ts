@@ -103,7 +103,11 @@ export class RepositorioChat {
   }
 
   contarNoLeidos(): number {
-    return this.estado.mensajes.filter((m) => !m.mio && !m.leido).length
+    const mensajes = this.estado.mensajes.filter((m) => !m.mio && !m.leido).length
+    const solicitudes = (this.estado.solicitudes ?? []).filter(
+      (s) => s.direccion === 'entrante',
+    ).length
+    return mensajes + solicitudes
   }
 }
 
