@@ -1,0 +1,448 @@
+{
+ "id": "lucas-hechos",
+ "nombre": "Lucas y Hechos en 40 días",
+ "descripcion": "El viaje de Jesús y el nacimiento de la iglesia, en 40 días.",
+ "carga": "~2 capítulos diarios",
+ "dias": [
+  {
+   "dia": 1,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 1,
+     "capFin": 1
+    }
+   ]
+  },
+  {
+   "dia": 2,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 2,
+     "capFin": 2
+    }
+   ]
+  },
+  {
+   "dia": 3,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 3,
+     "capFin": 3
+    }
+   ]
+  },
+  {
+   "dia": 4,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 4,
+     "capFin": 5
+    }
+   ]
+  },
+  {
+   "dia": 5,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 6,
+     "capFin": 6
+    }
+   ]
+  },
+  {
+   "dia": 6,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 7,
+     "capFin": 7
+    }
+   ]
+  },
+  {
+   "dia": 7,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 8,
+     "capFin": 9
+    }
+   ]
+  },
+  {
+   "dia": 8,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 10,
+     "capFin": 10
+    }
+   ]
+  },
+  {
+   "dia": 9,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 11,
+     "capFin": 11
+    }
+   ]
+  },
+  {
+   "dia": 10,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 12,
+     "capFin": 13
+    }
+   ]
+  },
+  {
+   "dia": 11,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 14,
+     "capFin": 14
+    }
+   ]
+  },
+  {
+   "dia": 12,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 15,
+     "capFin": 15
+    }
+   ]
+  },
+  {
+   "dia": 13,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 16,
+     "capFin": 16
+    }
+   ]
+  },
+  {
+   "dia": 14,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 17,
+     "capFin": 18
+    }
+   ]
+  },
+  {
+   "dia": 15,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 19,
+     "capFin": 19
+    }
+   ]
+  },
+  {
+   "dia": 16,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 20,
+     "capFin": 20
+    }
+   ]
+  },
+  {
+   "dia": 17,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 21,
+     "capFin": 22
+    }
+   ]
+  },
+  {
+   "dia": 18,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 23,
+     "capFin": 23
+    }
+   ]
+  },
+  {
+   "dia": 19,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 24,
+     "capFin": 24
+    }
+   ]
+  },
+  {
+   "dia": 20,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 1,
+     "capFin": 2
+    }
+   ]
+  },
+  {
+   "dia": 21,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 3,
+     "capFin": 3
+    }
+   ]
+  },
+  {
+   "dia": 22,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 4,
+     "capFin": 4
+    }
+   ]
+  },
+  {
+   "dia": 23,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 5,
+     "capFin": 5
+    }
+   ]
+  },
+  {
+   "dia": 24,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 6,
+     "capFin": 7
+    }
+   ]
+  },
+  {
+   "dia": 25,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 8,
+     "capFin": 8
+    }
+   ]
+  },
+  {
+   "dia": 26,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 9,
+     "capFin": 9
+    }
+   ]
+  },
+  {
+   "dia": 27,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 10,
+     "capFin": 11
+    }
+   ]
+  },
+  {
+   "dia": 28,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 12,
+     "capFin": 12
+    }
+   ]
+  },
+  {
+   "dia": 29,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 13,
+     "capFin": 13
+    }
+   ]
+  },
+  {
+   "dia": 30,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 14,
+     "capFin": 15
+    }
+   ]
+  },
+  {
+   "dia": 31,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 16,
+     "capFin": 16
+    }
+   ]
+  },
+  {
+   "dia": 32,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 17,
+     "capFin": 17
+    }
+   ]
+  },
+  {
+   "dia": 33,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 18,
+     "capFin": 18
+    }
+   ]
+  },
+  {
+   "dia": 34,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 19,
+     "capFin": 20
+    }
+   ]
+  },
+  {
+   "dia": 35,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 21,
+     "capFin": 21
+    }
+   ]
+  },
+  {
+   "dia": 36,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 22,
+     "capFin": 22
+    }
+   ]
+  },
+  {
+   "dia": 37,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 23,
+     "capFin": 24
+    }
+   ]
+  },
+  {
+   "dia": 38,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 25,
+     "capFin": 25
+    }
+   ]
+  },
+  {
+   "dia": 39,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 26,
+     "capFin": 26
+    }
+   ]
+  },
+  {
+   "dia": 40,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 27,
+     "capFin": 28
+    }
+   ]
+  }
+ ]
+}

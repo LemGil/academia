@@ -1,0 +1,1106 @@
+{
+ "id": "nt-90-dias",
+ "nombre": "Nuevo Testamento en 90 días",
+ "descripcion": "Los 260 capítulos del Nuevo Testamento en tres meses.",
+ "carga": "~3 capítulos diarios",
+ "dias": [
+  {
+   "dia": 1,
+   "lecturas": [
+    {
+     "libro": "MAT",
+     "nombreLibro": "Mateo",
+     "capInicio": 1,
+     "capFin": 2
+    }
+   ]
+  },
+  {
+   "dia": 2,
+   "lecturas": [
+    {
+     "libro": "MAT",
+     "nombreLibro": "Mateo",
+     "capInicio": 3,
+     "capFin": 5
+    }
+   ]
+  },
+  {
+   "dia": 3,
+   "lecturas": [
+    {
+     "libro": "MAT",
+     "nombreLibro": "Mateo",
+     "capInicio": 6,
+     "capFin": 8
+    }
+   ]
+  },
+  {
+   "dia": 4,
+   "lecturas": [
+    {
+     "libro": "MAT",
+     "nombreLibro": "Mateo",
+     "capInicio": 9,
+     "capFin": 11
+    }
+   ]
+  },
+  {
+   "dia": 5,
+   "lecturas": [
+    {
+     "libro": "MAT",
+     "nombreLibro": "Mateo",
+     "capInicio": 12,
+     "capFin": 14
+    }
+   ]
+  },
+  {
+   "dia": 6,
+   "lecturas": [
+    {
+     "libro": "MAT",
+     "nombreLibro": "Mateo",
+     "capInicio": 15,
+     "capFin": 17
+    }
+   ]
+  },
+  {
+   "dia": 7,
+   "lecturas": [
+    {
+     "libro": "MAT",
+     "nombreLibro": "Mateo",
+     "capInicio": 18,
+     "capFin": 20
+    }
+   ]
+  },
+  {
+   "dia": 8,
+   "lecturas": [
+    {
+     "libro": "MAT",
+     "nombreLibro": "Mateo",
+     "capInicio": 21,
+     "capFin": 23
+    }
+   ]
+  },
+  {
+   "dia": 9,
+   "lecturas": [
+    {
+     "libro": "MAT",
+     "nombreLibro": "Mateo",
+     "capInicio": 24,
+     "capFin": 26
+    }
+   ]
+  },
+  {
+   "dia": 10,
+   "lecturas": [
+    {
+     "libro": "MAT",
+     "nombreLibro": "Mateo",
+     "capInicio": 27,
+     "capFin": 28
+    }
+   ]
+  },
+  {
+   "dia": 11,
+   "lecturas": [
+    {
+     "libro": "MRK",
+     "nombreLibro": "Marcos",
+     "capInicio": 1,
+     "capFin": 3
+    }
+   ]
+  },
+  {
+   "dia": 12,
+   "lecturas": [
+    {
+     "libro": "MRK",
+     "nombreLibro": "Marcos",
+     "capInicio": 4,
+     "capFin": 6
+    }
+   ]
+  },
+  {
+   "dia": 13,
+   "lecturas": [
+    {
+     "libro": "MRK",
+     "nombreLibro": "Marcos",
+     "capInicio": 7,
+     "capFin": 9
+    }
+   ]
+  },
+  {
+   "dia": 14,
+   "lecturas": [
+    {
+     "libro": "MRK",
+     "nombreLibro": "Marcos",
+     "capInicio": 10,
+     "capFin": 12
+    }
+   ]
+  },
+  {
+   "dia": 15,
+   "lecturas": [
+    {
+     "libro": "MRK",
+     "nombreLibro": "Marcos",
+     "capInicio": 13,
+     "capFin": 15
+    }
+   ]
+  },
+  {
+   "dia": 16,
+   "lecturas": [
+    {
+     "libro": "MRK",
+     "nombreLibro": "Marcos",
+     "capInicio": 16,
+     "capFin": 16
+    },
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 1,
+     "capFin": 2
+    }
+   ]
+  },
+  {
+   "dia": 17,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 3,
+     "capFin": 5
+    }
+   ]
+  },
+  {
+   "dia": 18,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 6,
+     "capFin": 8
+    }
+   ]
+  },
+  {
+   "dia": 19,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 9,
+     "capFin": 10
+    }
+   ]
+  },
+  {
+   "dia": 20,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 11,
+     "capFin": 13
+    }
+   ]
+  },
+  {
+   "dia": 21,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 14,
+     "capFin": 16
+    }
+   ]
+  },
+  {
+   "dia": 22,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 17,
+     "capFin": 19
+    }
+   ]
+  },
+  {
+   "dia": 23,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 20,
+     "capFin": 22
+    }
+   ]
+  },
+  {
+   "dia": 24,
+   "lecturas": [
+    {
+     "libro": "LUK",
+     "nombreLibro": "Lucas",
+     "capInicio": 23,
+     "capFin": 24
+    },
+    {
+     "libro": "JHN",
+     "nombreLibro": "Juan",
+     "capInicio": 1,
+     "capFin": 1
+    }
+   ]
+  },
+  {
+   "dia": 25,
+   "lecturas": [
+    {
+     "libro": "JHN",
+     "nombreLibro": "Juan",
+     "capInicio": 2,
+     "capFin": 4
+    }
+   ]
+  },
+  {
+   "dia": 26,
+   "lecturas": [
+    {
+     "libro": "JHN",
+     "nombreLibro": "Juan",
+     "capInicio": 5,
+     "capFin": 7
+    }
+   ]
+  },
+  {
+   "dia": 27,
+   "lecturas": [
+    {
+     "libro": "JHN",
+     "nombreLibro": "Juan",
+     "capInicio": 8,
+     "capFin": 10
+    }
+   ]
+  },
+  {
+   "dia": 28,
+   "lecturas": [
+    {
+     "libro": "JHN",
+     "nombreLibro": "Juan",
+     "capInicio": 11,
+     "capFin": 12
+    }
+   ]
+  },
+  {
+   "dia": 29,
+   "lecturas": [
+    {
+     "libro": "JHN",
+     "nombreLibro": "Juan",
+     "capInicio": 13,
+     "capFin": 15
+    }
+   ]
+  },
+  {
+   "dia": 30,
+   "lecturas": [
+    {
+     "libro": "JHN",
+     "nombreLibro": "Juan",
+     "capInicio": 16,
+     "capFin": 18
+    }
+   ]
+  },
+  {
+   "dia": 31,
+   "lecturas": [
+    {
+     "libro": "JHN",
+     "nombreLibro": "Juan",
+     "capInicio": 19,
+     "capFin": 21
+    }
+   ]
+  },
+  {
+   "dia": 32,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 1,
+     "capFin": 3
+    }
+   ]
+  },
+  {
+   "dia": 33,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 4,
+     "capFin": 6
+    }
+   ]
+  },
+  {
+   "dia": 34,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 7,
+     "capFin": 9
+    }
+   ]
+  },
+  {
+   "dia": 35,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 10,
+     "capFin": 12
+    }
+   ]
+  },
+  {
+   "dia": 36,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 13,
+     "capFin": 15
+    }
+   ]
+  },
+  {
+   "dia": 37,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 16,
+     "capFin": 17
+    }
+   ]
+  },
+  {
+   "dia": 38,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 18,
+     "capFin": 20
+    }
+   ]
+  },
+  {
+   "dia": 39,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 21,
+     "capFin": 23
+    }
+   ]
+  },
+  {
+   "dia": 40,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 24,
+     "capFin": 26
+    }
+   ]
+  },
+  {
+   "dia": 41,
+   "lecturas": [
+    {
+     "libro": "ACT",
+     "nombreLibro": "Hechos",
+     "capInicio": 27,
+     "capFin": 28
+    },
+    {
+     "libro": "ROM",
+     "nombreLibro": "Romanos",
+     "capInicio": 1,
+     "capFin": 1
+    }
+   ]
+  },
+  {
+   "dia": 42,
+   "lecturas": [
+    {
+     "libro": "ROM",
+     "nombreLibro": "Romanos",
+     "capInicio": 2,
+     "capFin": 4
+    }
+   ]
+  },
+  {
+   "dia": 43,
+   "lecturas": [
+    {
+     "libro": "ROM",
+     "nombreLibro": "Romanos",
+     "capInicio": 5,
+     "capFin": 7
+    }
+   ]
+  },
+  {
+   "dia": 44,
+   "lecturas": [
+    {
+     "libro": "ROM",
+     "nombreLibro": "Romanos",
+     "capInicio": 8,
+     "capFin": 10
+    }
+   ]
+  },
+  {
+   "dia": 45,
+   "lecturas": [
+    {
+     "libro": "ROM",
+     "nombreLibro": "Romanos",
+     "capInicio": 11,
+     "capFin": 13
+    }
+   ]
+  },
+  {
+   "dia": 46,
+   "lecturas": [
+    {
+     "libro": "ROM",
+     "nombreLibro": "Romanos",
+     "capInicio": 14,
+     "capFin": 15
+    }
+   ]
+  },
+  {
+   "dia": 47,
+   "lecturas": [
+    {
+     "libro": "ROM",
+     "nombreLibro": "Romanos",
+     "capInicio": 16,
+     "capFin": 16
+    },
+    {
+     "libro": "1CO",
+     "nombreLibro": "1 Corintios",
+     "capInicio": 1,
+     "capFin": 2
+    }
+   ]
+  },
+  {
+   "dia": 48,
+   "lecturas": [
+    {
+     "libro": "1CO",
+     "nombreLibro": "1 Corintios",
+     "capInicio": 3,
+     "capFin": 5
+    }
+   ]
+  },
+  {
+   "dia": 49,
+   "lecturas": [
+    {
+     "libro": "1CO",
+     "nombreLibro": "1 Corintios",
+     "capInicio": 6,
+     "capFin": 8
+    }
+   ]
+  },
+  {
+   "dia": 50,
+   "lecturas": [
+    {
+     "libro": "1CO",
+     "nombreLibro": "1 Corintios",
+     "capInicio": 9,
+     "capFin": 11
+    }
+   ]
+  },
+  {
+   "dia": 51,
+   "lecturas": [
+    {
+     "libro": "1CO",
+     "nombreLibro": "1 Corintios",
+     "capInicio": 12,
+     "capFin": 14
+    }
+   ]
+  },
+  {
+   "dia": 52,
+   "lecturas": [
+    {
+     "libro": "1CO",
+     "nombreLibro": "1 Corintios",
+     "capInicio": 15,
+     "capFin": 16
+    },
+    {
+     "libro": "2CO",
+     "nombreLibro": "2 Corintios",
+     "capInicio": 1,
+     "capFin": 1
+    }
+   ]
+  },
+  {
+   "dia": 53,
+   "lecturas": [
+    {
+     "libro": "2CO",
+     "nombreLibro": "2 Corintios",
+     "capInicio": 2,
+     "capFin": 4
+    }
+   ]
+  },
+  {
+   "dia": 54,
+   "lecturas": [
+    {
+     "libro": "2CO",
+     "nombreLibro": "2 Corintios",
+     "capInicio": 5,
+     "capFin": 7
+    }
+   ]
+  },
+  {
+   "dia": 55,
+   "lecturas": [
+    {
+     "libro": "2CO",
+     "nombreLibro": "2 Corintios",
+     "capInicio": 8,
+     "capFin": 9
+    }
+   ]
+  },
+  {
+   "dia": 56,
+   "lecturas": [
+    {
+     "libro": "2CO",
+     "nombreLibro": "2 Corintios",
+     "capInicio": 10,
+     "capFin": 12
+    }
+   ]
+  },
+  {
+   "dia": 57,
+   "lecturas": [
+    {
+     "libro": "2CO",
+     "nombreLibro": "2 Corintios",
+     "capInicio": 13,
+     "capFin": 13
+    },
+    {
+     "libro": "GAL",
+     "nombreLibro": "Gálatas",
+     "capInicio": 1,
+     "capFin": 2
+    }
+   ]
+  },
+  {
+   "dia": 58,
+   "lecturas": [
+    {
+     "libro": "GAL",
+     "nombreLibro": "Gálatas",
+     "capInicio": 3,
+     "capFin": 5
+    }
+   ]
+  },
+  {
+   "dia": 59,
+   "lecturas": [
+    {
+     "libro": "GAL",
+     "nombreLibro": "Gálatas",
+     "capInicio": 6,
+     "capFin": 6
+    },
+    {
+     "libro": "EPH",
+     "nombreLibro": "Efesios",
+     "capInicio": 1,
+     "capFin": 2
+    }
+   ]
+  },
+  {
+   "dia": 60,
+   "lecturas": [
+    {
+     "libro": "EPH",
+     "nombreLibro": "Efesios",
+     "capInicio": 3,
+     "capFin": 5
+    }
+   ]
+  },
+  {
+   "dia": 61,
+   "lecturas": [
+    {
+     "libro": "EPH",
+     "nombreLibro": "Efesios",
+     "capInicio": 6,
+     "capFin": 6
+    },
+    {
+     "libro": "PHP",
+     "nombreLibro": "Filipenses",
+     "capInicio": 1,
+     "capFin": 2
+    }
+   ]
+  },
+  {
+   "dia": 62,
+   "lecturas": [
+    {
+     "libro": "PHP",
+     "nombreLibro": "Filipenses",
+     "capInicio": 3,
+     "capFin": 4
+    },
+    {
+     "libro": "COL",
+     "nombreLibro": "Colosenses",
+     "capInicio": 1,
+     "capFin": 1
+    }
+   ]
+  },
+  {
+   "dia": 63,
+   "lecturas": [
+    {
+     "libro": "COL",
+     "nombreLibro": "Colosenses",
+     "capInicio": 2,
+     "capFin": 4
+    }
+   ]
+  },
+  {
+   "dia": 64,
+   "lecturas": [
+    {
+     "libro": "1TH",
+     "nombreLibro": "1 Tesalonicenses",
+     "capInicio": 1,
+     "capFin": 2
+    }
+   ]
+  },
+  {
+   "dia": 65,
+   "lecturas": [
+    {
+     "libro": "1TH",
+     "nombreLibro": "1 Tesalonicenses",
+     "capInicio": 3,
+     "capFin": 5
+    }
+   ]
+  },
+  {
+   "dia": 66,
+   "lecturas": [
+    {
+     "libro": "2TH",
+     "nombreLibro": "2 Tesalonicenses",
+     "capInicio": 1,
+     "capFin": 3
+    }
+   ]
+  },
+  {
+   "dia": 67,
+   "lecturas": [
+    {
+     "libro": "1TI",
+     "nombreLibro": "1 Timoteo",
+     "capInicio": 1,
+     "capFin": 3
+    }
+   ]
+  },
+  {
+   "dia": 68,
+   "lecturas": [
+    {
+     "libro": "1TI",
+     "nombreLibro": "1 Timoteo",
+     "capInicio": 4,
+     "capFin": 6
+    }
+   ]
+  },
+  {
+   "dia": 69,
+   "lecturas": [
+    {
+     "libro": "2TI",
+     "nombreLibro": "2 Timoteo",
+     "capInicio": 1,
+     "capFin": 3
+    }
+   ]
+  },
+  {
+   "dia": 70,
+   "lecturas": [
+    {
+     "libro": "2TI",
+     "nombreLibro": "2 Timoteo",
+     "capInicio": 4,
+     "capFin": 4
+    },
+    {
+     "libro": "TIT",
+     "nombreLibro": "Tito",
+     "capInicio": 1,
+     "capFin": 2
+    }
+   ]
+  },
+  {
+   "dia": 71,
+   "lecturas": [
+    {
+     "libro": "TIT",
+     "nombreLibro": "Tito",
+     "capInicio": 3,
+     "capFin": 3
+    },
+    {
+     "libro": "PHM",
+     "nombreLibro": "Filemón",
+     "capInicio": 1,
+     "capFin": 1
+    },
+    {
+     "libro": "HEB",
+     "nombreLibro": "Hebreos",
+     "capInicio": 1,
+     "capFin": 1
+    }
+   ]
+  },
+  {
+   "dia": 72,
+   "lecturas": [
+    {
+     "libro": "HEB",
+     "nombreLibro": "Hebreos",
+     "capInicio": 2,
+     "capFin": 4
+    }
+   ]
+  },
+  {
+   "dia": 73,
+   "lecturas": [
+    {
+     "libro": "HEB",
+     "nombreLibro": "Hebreos",
+     "capInicio": 5,
+     "capFin": 6
+    }
+   ]
+  },
+  {
+   "dia": 74,
+   "lecturas": [
+    {
+     "libro": "HEB",
+     "nombreLibro": "Hebreos",
+     "capInicio": 7,
+     "capFin": 9
+    }
+   ]
+  },
+  {
+   "dia": 75,
+   "lecturas": [
+    {
+     "libro": "HEB",
+     "nombreLibro": "Hebreos",
+     "capInicio": 10,
+     "capFin": 12
+    }
+   ]
+  },
+  {
+   "dia": 76,
+   "lecturas": [
+    {
+     "libro": "HEB",
+     "nombreLibro": "Hebreos",
+     "capInicio": 13,
+     "capFin": 13
+    },
+    {
+     "libro": "JAS",
+     "nombreLibro": "Santiago",
+     "capInicio": 1,
+     "capFin": 2
+    }
+   ]
+  },
+  {
+   "dia": 77,
+   "lecturas": [
+    {
+     "libro": "JAS",
+     "nombreLibro": "Santiago",
+     "capInicio": 3,
+     "capFin": 5
+    }
+   ]
+  },
+  {
+   "dia": 78,
+   "lecturas": [
+    {
+     "libro": "1PE",
+     "nombreLibro": "1 Pedro",
+     "capInicio": 1,
+     "capFin": 3
+    }
+   ]
+  },
+  {
+   "dia": 79,
+   "lecturas": [
+    {
+     "libro": "1PE",
+     "nombreLibro": "1 Pedro",
+     "capInicio": 4,
+     "capFin": 5
+    },
+    {
+     "libro": "2PE",
+     "nombreLibro": "2 Pedro",
+     "capInicio": 1,
+     "capFin": 1
+    }
+   ]
+  },
+  {
+   "dia": 80,
+   "lecturas": [
+    {
+     "libro": "2PE",
+     "nombreLibro": "2 Pedro",
+     "capInicio": 2,
+     "capFin": 3
+    },
+    {
+     "libro": "1JN",
+     "nombreLibro": "1 Juan",
+     "capInicio": 1,
+     "capFin": 1
+    }
+   ]
+  },
+  {
+   "dia": 81,
+   "lecturas": [
+    {
+     "libro": "1JN",
+     "nombreLibro": "1 Juan",
+     "capInicio": 2,
+     "capFin": 4
+    }
+   ]
+  },
+  {
+   "dia": 82,
+   "lecturas": [
+    {
+     "libro": "1JN",
+     "nombreLibro": "1 Juan",
+     "capInicio": 5,
+     "capFin": 5
+    },
+    {
+     "libro": "2JN",
+     "nombreLibro": "2 Juan",
+     "capInicio": 1,
+     "capFin": 1
+    }
+   ]
+  },
+  {
+   "dia": 83,
+   "lecturas": [
+    {
+     "libro": "3JN",
+     "nombreLibro": "3 Juan",
+     "capInicio": 1,
+     "capFin": 1
+    },
+    {
+     "libro": "JUD",
+     "nombreLibro": "Judas",
+     "capInicio": 1,
+     "capFin": 1
+    },
+    {
+     "libro": "REV",
+     "nombreLibro": "Apocalipsis",
+     "capInicio": 1,
+     "capFin": 1
+    }
+   ]
+  },
+  {
+   "dia": 84,
+   "lecturas": [
+    {
+     "libro": "REV",
+     "nombreLibro": "Apocalipsis",
+     "capInicio": 2,
+     "capFin": 4
+    }
+   ]
+  },
+  {
+   "dia": 85,
+   "lecturas": [
+    {
+     "libro": "REV",
+     "nombreLibro": "Apocalipsis",
+     "capInicio": 5,
+     "capFin": 7
+    }
+   ]
+  },
+  {
+   "dia": 86,
+   "lecturas": [
+    {
+     "libro": "REV",
+     "nombreLibro": "Apocalipsis",
+     "capInicio": 8,
+     "capFin": 10
+    }
+   ]
+  },
+  {
+   "dia": 87,
+   "lecturas": [
+    {
+     "libro": "REV",
+     "nombreLibro": "Apocalipsis",
+     "capInicio": 11,
+     "capFin": 13
+    }
+   ]
+  },
+  {
+   "dia": 88,
+   "lecturas": [
+    {
+     "libro": "REV",
+     "nombreLibro": "Apocalipsis",
+     "capInicio": 14,
+     "capFin": 16
+    }
+   ]
+  },
+  {
+   "dia": 89,
+   "lecturas": [
+    {
+     "libro": "REV",
+     "nombreLibro": "Apocalipsis",
+     "capInicio": 17,
+     "capFin": 19
+    }
+   ]
+  },
+  {
+   "dia": 90,
+   "lecturas": [
+    {
+     "libro": "REV",
+     "nombreLibro": "Apocalipsis",
+     "capInicio": 20,
+     "capFin": 22
+    }
+   ]
+  }
+ ]
+}
