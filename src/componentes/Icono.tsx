@@ -1,7 +1,7 @@
 import React from 'react'
 
 export type NombreIcono =
-  | 'academias' | 'biblia' | 'chat' | 'plan' | 'progreso'
+  | 'academias' | 'biblia' | 'chat' | 'plan' | 'progreso' | 'inicio' | 'historial'
   | 'bloqueada' | 'concluida' | 'encuentro' | 'importar' | 'eliminar'
   | 'guardar' | 'copiar' | 'escanear' | 'ajustes' | 'tarjeta' | 'nivel'
   | 'abierto' | 'vacio' | 'compartir' | 'nota' | 'persona' | 'aviso' | 'idea' | 'aplicar'
@@ -44,6 +44,10 @@ export const Icono: React.FC<Props> = ({ nombre, tamano, relleno = false, classN
       return (<svg {...comun}><rect x="3.5" y="5" width="17" height="16" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /><path d="m9 15.5 2 2 4-4.2" /></svg>)
     case 'progreso':
       return (<svg {...comun}><path d="M4 20V10" /><path d="M10 20V4" /><path d="M16 20v-7" /><path d="M22 20H2" /></svg>)
+    case 'inicio':
+      return (<svg {...comun}><path d="m4 11 8-7 8 7" /><path d="M6 9.5V20h12V9.5" /><path d="M10 20v-5h4v5" /></svg>)
+    case 'historial':
+      return (<svg {...comun}><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6" /><path d="M3.5 12H7M3.5 12V8.5" /><path d="M12 8v4.5l3 2" /></svg>)
     case 'bloqueada':
       return (<svg {...comun}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /><circle cx="12" cy="15.5" r="1.4" /></svg>)
     case 'abierto':

@@ -1,6 +1,8 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { PantallaAcademias } from './academia/PantallaAcademias'
 import { PantallaProgreso } from './academia/PantallaProgreso'
+import { PantallaInicio } from './inicio/PantallaInicio'
+import { PantallaInformacion } from './inicio/PantallaInformacion'
 import { PantallaPlan } from './planes/PantallaPlan'
 import { Icono } from './componentes/Icono'
 import { Biblia } from './lectura/Biblia'
@@ -37,7 +39,7 @@ class FronteraChat extends React.Component<{ children: React.ReactNode }, { fall
   }
 }
 
-type Tab = 'academias' | 'biblia' | 'chat' | 'plan' | 'progreso'
+type Tab = 'inicio' | 'informacion' | 'academias' | 'biblia' | 'chat' | 'plan' | 'progreso'
 
 export interface DestinoBiblia {
   codigo: string
@@ -46,7 +48,9 @@ export interface DestinoBiblia {
 }
 
 const App: React.FC = () => {
-  const [tab, setTab] = useState<Tab>('academias')
+  // La app abre directo en Inicio (v1.8.5): Inicio no va en el menú
+  // inferior y no hay botón de regreso desde las páginas.
+  const [tab, setTab] = useState<Tab>('inicio')
   const [destino, setDestino] = useState<DestinoBiblia | null>(null)
   // Catálogo de enseñanzas: incluidas en la APK + paquetes importados (v1.3).
   const [academias, setAcademias] = useState<Academia[]>(ACADEMIAS_INCLUIDAS)
@@ -91,6 +95,15 @@ const App: React.FC = () => {
     setTab('academias')
   }
 
+  // Inicio (v1.8.5): pantalla inicial al abrir la app. No está en el
+  // menú inferior (las 5 pestañas no cambian) y no hay botón para volver
+  // a ella desde las páginas: solo se ve al iniciar la aplicación.
+  const irASeccionInicio = (seccion: 'biblia' | 'plan' | 'progreso' | 'revelados') => {
+    if (seccion === 'biblia' || seccion === 'revelados') setTab('biblia')
+    else if (seccion === 'plan') setTab('plan')
+    else setTab('progreso')
+  }
+
   // --- LemChat: contador de no leídos y puente de entrega firmada ---
   const [noLeidosChat, setNoLeidosChat] = useState(0)
   useEffect(() => {
@@ -117,6 +130,16 @@ const App: React.FC = () => {
   return (
     <div className="app">
       <div className="contenido" key={tab}>
+        {tab === 'inicio' && (
+          <PantallaInicio
+            alIrACapitulo={irACapitulo}
+            alIrASeccion={irASeccionInicio}
+            alAbrirInformacion={() => setTab('informacion')}
+          />
+        )}
+        {tab === 'informacion' && (
+          <PantallaInformacion alVolver={() => setTab('inicio')} />
+        )}
         {tab === 'academias' && (
           <PantallaAcademias
             academias={academias}
