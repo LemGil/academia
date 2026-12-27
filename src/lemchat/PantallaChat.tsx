@@ -989,14 +989,19 @@ const AgregarContacto: React.FC<{ servicio: ServicioChat; alVolver: () => void }
     [yo, soyMaestro],
   )
 
+  // v1.8.7: el código/QR ya NO agrega en silencio — envía una solicitud
+  // y la otra persona decide aceptar o rechazar. Así nadie queda
+  // agregado sin permiso, escanee lo que escanee. Vale a distancia
+  // (el código puede llegar por WhatsApp) porque la firma prueba la
+  // identidad, y en persona por cercanía.
   const agregar = async (texto?: string) => {
     try {
-      const contacto = await servicio.agregarContactoPorCodigo((texto ?? codigo).trim())
-      setMensaje(`${contacto.nombre} agregado${contacto.esMaestro ? ' como maestro' : ''}.`)
+      await servicio.enviarSolicitudPorCodigo((texto ?? codigo).trim())
+      setMensaje('Solicitud enviada. Quedarán agregados cuando esa persona acepte.')
       setEsError(false)
       setCodigo('')
     } catch (e) {
-      setMensaje(e instanceof Error ? e.message : 'No se pudo agregar.')
+      setMensaje(e instanceof Error ? e.message : 'No se pudo enviar la solicitud.')
       setEsError(true)
     }
   }
@@ -1034,13 +1039,20 @@ const AgregarContacto: React.FC<{ servicio: ServicioChat; alVolver: () => void }
         <p>
           Este teléfono es: <strong>{yo?.nombre}</strong>
         </p>
-        <p>Muéstralo a quien te vaya a agregar: el QR o el código de texto valen igual.</p>
+        <p>
+          Muéstralo a quien quiera agregarte: le llegará una solicitud y tú decides si aceptas.
+          El QR o el código de texto valen igual, y pueden viajar por cualquier canal.
+        </p>
         <CodigoQR texto={miCodigo} />
         <textarea className="chat-entrada chat-codigo" readOnly value={miCodigo} rows={3} />
       </div>
       <div className="tarjeta">
-        <h3>Agregar con el código del otro</h3>
-        <p>Escanea su QR con la cámara, o pega aquí el código que te mostró: valen igual.</p>
+        <h3>Enviar solicitud con el código del otro</h3>
+        <p>
+          Escanea su QR con la cámara, o pega aquí el código que te mostró (puede llegarte por
+          WhatsApp u otro canal): le enviarás una solicitud y quedarán agregados solo cuando
+          acepte. Funciona aunque no estén cerca.
+        </p>
         <button
           className="btn-primario"
           onClick={() => void escanear()}
@@ -1057,7 +1069,7 @@ const AgregarContacto: React.FC<{ servicio: ServicioChat; alVolver: () => void }
         />
         {mensaje && <p className={esError ? 'chat-error' : 'chat-ok'}>{mensaje}</p>}
         <button className="btn-primario" onClick={() => void agregar()}>
-          Agregar
+          Enviar solicitud
         </button>
       </div>
     </div>

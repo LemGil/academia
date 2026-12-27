@@ -343,10 +343,27 @@ export class ServicioChat {
     return contacto
   }
 
+  /** @deprecated v1.8.7: agrega sin permiso. Se conserva solo por
+   *  compatibilidad interna; la pantalla usa enviarSolicitudPorCodigo. */
   async agregarContactoPorCodigo(texto: string): Promise<Contacto> {
     const datos = leerCodigoDeContacto(texto)
     if (!datos) throw new Error('ese código no es un contacto LemChat válido')
     return this.agregarContacto(datos)
+  }
+
+  /**
+   * Envía una solicitud usando el código/QR de la otra persona (v1.8.7):
+   * el código solo identifica a quién va dirigida — ya no agrega a
+   * nadie en silencio. La otra persona recibe la solicitud (por el
+   * buzón si no está cerca) y decide aceptar o rechazar; solo al
+   * aceptar quedan ambos agregados mutuamente. Funciona también a
+   * distancia: el código puede llegar por cualquier canal (WhatsApp,
+   * en persona…) porque la identidad la prueba la firma Ed25519.
+   */
+  async enviarSolicitudPorCodigo(texto: string): Promise<void> {
+    const datos = leerCodigoDeContacto(texto)
+    if (!datos) throw new Error('ese código no es un contacto LemChat válido')
+    await this.enviarSolicitud(datos.clavePublica, datos.nombre, datos.esMaestro)
   }
 
   /**

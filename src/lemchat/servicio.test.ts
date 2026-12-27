@@ -3,7 +3,7 @@ import { Buzon, type FilaBuzon } from './buzon'
 import { CONVERSACION_CANAL, DIRECCION_CANAL, conversacionDeGrupo } from './tipos'
 import { crearSobrePaquete } from './entrega'
 import { firmarFila } from './buzon'
-import { crearIdentidad } from './identidad'
+import { codigoDeContacto, crearIdentidad } from './identidad'
 import { descifrarSimetrico, generarClaveSimetrica, sellar } from './cifrado'
 import { crearServicioParaPruebas, type ServicioChat } from './servicio'
 
@@ -625,5 +625,35 @@ describe('solicitud de contacto (v1.8.6)', () => {
     )
     await a.sincronizar()
     expect(a.datos().contactos).toHaveLength(0)
+  })
+
+  it('por código a distancia (v1.8.7): el QR/código envía solicitud, no agrega en silencio', async () => {
+    const servidor = new BuzonFalso()
+    const { a, b, idB } = await parSinContactos(servidor)
+    // Como si el código de Gil hubiera llegado por WhatsApp: solo trae
+    // su nombre y su clave pública, sin contacto previo ni cercanía.
+    const codigoDeGil = codigoDeContacto(idB, false)
+    await a.enviarSolicitudPorCodigo(codigoDeGil)
+    expect(a.datos().contactos).toHaveLength(0)
+    expect(a.solicitudSaliente(idB.clavePublica)?.nombre).toBe('Gil')
+    expect(a.solicitudSaliente(idB.clavePublica)?.enviada).toBe(true)
+
+    await b.sincronizar()
+    expect(b.datos().contactos).toHaveLength(0)
+    expect(b.solicitudesEntrantes()).toHaveLength(1)
+
+    await b.responderSolicitud(a.datos().identidad!.clavePublica, true)
+    await a.sincronizar()
+    expect(a.datos().contactos.map((c) => c.clavePublica)).toEqual([idB.clavePublica])
+    expect(b.datos().contactos).toHaveLength(1)
+  })
+
+  it('por código inválido o propio: se rechaza sin crear nada', async () => {
+    const servidor = new BuzonFalso()
+    const { a, idA } = await parSinContactos(servidor)
+    await expect(a.enviarSolicitudPorCodigo('lemchat1:no-es-un-codigo')).rejects.toThrow()
+    await expect(a.enviarSolicitudPorCodigo(codigoDeContacto(idA, false))).rejects.toThrow()
+    expect(a.datos().contactos).toHaveLength(0)
+    expect(a.datos().solicitudes ?? []).toHaveLength(0)
   })
 })

@@ -4,7 +4,8 @@
 // el estudiante encuadra el QR del otro teléfono y hace la foto; aquí se
 // decodifica la imagen con jsQR (puro JavaScript, sin red y sin cuentas)
 // y el texto resultante sigue exactamente el mismo camino que el código
-// pegado a mano (`agregarContactoPorCodigo`). Si la foto no trae un QR
+// pegado a mano (`enviarSolicitudPorCodigo`, v1.8.7: el código envía una
+// solicitud y la otra persona acepta o rechaza). Si la foto no trae un QR
 // legible, se dice con honestidad y el pegado manual sigue disponible.
 
 import jsQR from 'jsqr'
