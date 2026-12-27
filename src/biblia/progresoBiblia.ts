@@ -8,6 +8,8 @@
 // solas a «codigo:cap» y se guardan convertidas — nadie pierde su
 // progreso al actualizar.
 
+import { registrarFechaLectura, reiniciarFechasLectura } from './categoriasLector'
+
 const CLAVE_LEIDOS = 'academia_biblia_leidos_v1'
 
 /** Clave de un capítulo leído: «codigo:capitulo», sin versión. */
@@ -65,11 +67,14 @@ export function alternarLeido(clave: string): Set<string> {
   if (leidos.has(clave)) leidos.delete(clave)
   else leidos.add(clave)
   guardar(leidos)
+  // v1.8.8: se guarda también el día en que se leyó (racha e insignias).
+  registrarFechaLectura(clave, leidos.has(clave))
   return leidos
 }
 
 export function reiniciarLeidos() {
   localStorage.removeItem(CLAVE_LEIDOS)
+  reiniciarFechasLectura()
 }
 
 /** Capítulos leídos de un libro (las claves ya no llevan versión). */

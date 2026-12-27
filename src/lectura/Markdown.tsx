@@ -4,6 +4,7 @@ import {
   parsearEnLinea,
   parsearMarkdown,
   type BloqueMd,
+  type ClaseCallout,
   type Segmento,
 } from './markdown'
 
@@ -38,7 +39,7 @@ function dibujarSegmentos(segs: Segmento[], keyBase: string): React.ReactNode[] 
 const enLinea = (texto: string, keyBase: string): React.ReactNode[] =>
   dibujarSegmentos(parsearEnLinea(texto), keyBase)
 
-const CALLOUT_ICONO_SVG: Record<BloqueMd extends { clase: infer C } ? C : never, NombreIcono> = {
+const CALLOUT_ICONO_SVG: Record<ClaseCallout, NombreIcono> = {
   quote: 'biblia',
   idea: 'idea',
   tip: 'aplicar',
