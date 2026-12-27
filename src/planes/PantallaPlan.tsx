@@ -27,6 +27,7 @@ export const PantallaPlan: React.FC<Props> = ({ onIrACapitulo }) => {
         <p style={{ color: '#cfc4a8', fontSize: 15, marginTop: -8 }}>
           ¿Qué plan quieres seguir este año?
         </p>
+        <TarjetaLector leidos={leidos} conRuta conInsignias />
         {PLANES.map((p) => (
           <button
             key={p.id}

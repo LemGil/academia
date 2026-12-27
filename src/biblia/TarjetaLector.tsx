@@ -98,6 +98,24 @@ export const TarjetaLector: React.FC<Props> = ({ leidos, conRuta = false, conIns
           {' '}— tú eliges libremente.
         </p>
       )}
+
+      {conRuta && (
+        <div style={{ marginTop: 12 }}>
+          <p style={{ color: '#cfc4a8', fontSize: 13, margin: '0 0 6px' }}>
+            <strong style={{ color: 'var(--dorado-claro)' }}>Ruta sugerida por etapa</strong>
+            {' '}— elige libremente:
+          </p>
+          {CATEGORIAS_LECTOR.map((c, i) => (
+            <p key={c.id} style={{ color: '#cfc4a8', fontSize: 12.5, margin: '2px 0', lineHeight: 1.4 }}>
+              <strong style={{ color: i === idxActual ? 'var(--dorado-claro)' : '#f0e8d2' }}>
+                {c.nombre}
+                {i === idxActual ? ' (tu etapa)' : ''}:
+              </strong>{' '}
+              {c.rutaTexto}
+            </p>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
