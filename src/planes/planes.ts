@@ -4,6 +4,11 @@ import canonico from './canonico.json'
 import ntAno from './nt-ano.json'
 import paralelo from './paralelo.json'
 import dias90 from './90-dias.json'
+import nt90Dias from './nt-90-dias.json'
+import salmosProverbios from './salmos-proverbios.json'
+import lucasHechos from './lucas-hechos.json'
+import cronologico from './cronologico.json'
+import mcheyne from './mcheyne.json'
 
 export interface LecturaPlan {
   libro: string
@@ -30,6 +35,11 @@ export const PLANES: Plan[] = [
   ntAno as Plan,
   paralelo as Plan,
   dias90 as Plan,
+  nt90Dias as Plan,
+  salmosProverbios as Plan,
+  lucasHechos as Plan,
+  cronologico as Plan,
+  mcheyne as Plan,
 ]
 
 export function planPorId(id: string): Plan {
