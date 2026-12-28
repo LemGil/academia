@@ -75,8 +75,9 @@ export const PantallaProgreso: React.FC<{ academias: Academia[]; alAbrirAcademia
         </div>
       </div>
 
-      {/* Categorías del lector, insignias y ruta sugerida (v1.8.8) */}
-      <TarjetaLector leidos={leidosBiblia} conRuta conInsignias />
+      {/* Categorías del lector e insignias (v1.8.8). Las rutas solo se
+          muestran al elegir plan: en el resto saturan. */}
+      <TarjetaLector leidos={leidosBiblia} conInsignias />
 
       {academias.length > 0 && (
         <p className="resumen-estados">

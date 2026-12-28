@@ -57,8 +57,9 @@ export const PantallaPlan: React.FC<Props> = ({ onIrACapitulo }) => {
   const completados = plan.dias.filter((d) => diaCompletado(d, leidos)).length
   const pct = Math.round((completados / total) * 100)
 
-  // Categoría del lector y ruta siguiente (v1.8.8): al cerrar el día se
-  // avisa si el lector subió de etapa con lo ya leído.
+  // Categoría del lector (v1.8.8): al cerrar el día se avisa si el
+  // lector subió de etapa con lo ya leído. Las rutas solo se muestran
+  // al elegir plan (selector arriba): en el resto saturan.
   const categoria = categoriaPorConteo(leidos.size)
   const siguiente = siguienteCategoria(categoria)
   const hoyCompleto = diaCompletado(diaHoy, leidos)
@@ -82,11 +83,10 @@ export const PantallaPlan: React.FC<Props> = ({ onIrACapitulo }) => {
             {siguiente
               ? `Te faltan ${siguiente.desde - leidos.size} capítulos para llegar a ${siguiente.nombre} (${siguiente.desde}). `
               : '¡Llegaste a la etapa final! '}
-            Ruta sugerida: {categoria.rutaTexto}.
           </p>
         </div>
       )}
-      <TarjetaLector leidos={leidos} conRuta />
+      <TarjetaLector leidos={leidos} />
 
       <div className="tarjeta" style={{ borderColor: '#c9a227', cursor: 'default' }}>
         <span className="num">Hoy · Día {hoy} de {total}</span>

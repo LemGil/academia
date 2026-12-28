@@ -95,8 +95,9 @@ export const PantallaInicio: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Categoría del lector, racha e insignias (v1.8.8) */}
-      <TarjetaLector leidos={leidosBiblia} conRuta conInsignias />
+      {/* Categoría del lector, racha e insignias (v1.8.8). Las rutas
+          solo se muestran al elegir plan: en el resto saturan. */}
+      <TarjetaLector leidos={leidosBiblia} conInsignias />
 
       <div className="progreso-resumen">
         <div className="progreso-caja">
