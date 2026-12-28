@@ -6,6 +6,8 @@ import {
 import { cargarLeidos } from '../biblia/progresoBiblia'
 import { DialogoConfirmacion } from '../componentes/DialogoConfirmacion'
 import { Icono } from '../componentes/Icono'
+import { TarjetaLector } from '../biblia/TarjetaLector'
+import { categoriaPorConteo, siguienteCategoria } from '../biblia/categoriasLector'
 
 interface Props {
   onIrACapitulo: (codigo: string, cap: number) => void
@@ -25,6 +27,7 @@ export const PantallaPlan: React.FC<Props> = ({ onIrACapitulo }) => {
         <p style={{ color: '#cfc4a8', fontSize: 15, marginTop: -8 }}>
           ¿Qué plan quieres seguir este año?
         </p>
+        <TarjetaLector leidos={leidos} conRuta conInsignias />
         {PLANES.map((p) => (
           <button
             key={p.id}
@@ -54,6 +57,12 @@ export const PantallaPlan: React.FC<Props> = ({ onIrACapitulo }) => {
   const completados = plan.dias.filter((d) => diaCompletado(d, leidos)).length
   const pct = Math.round((completados / total) * 100)
 
+  // Categoría del lector y ruta siguiente (v1.8.8): al cerrar el día se
+  // avisa si el lector subió de etapa con lo ya leído.
+  const categoria = categoriaPorConteo(leidos.size)
+  const siguiente = siguienteCategoria(categoria)
+  const hoyCompleto = diaCompletado(diaHoy, leidos)
+
   return (
     <div className="lista">
       <h2><Icono nombre="plan" tamano={20} /> {plan.nombre}</h2>
@@ -64,6 +73,20 @@ export const PantallaPlan: React.FC<Props> = ({ onIrACapitulo }) => {
         <div className="et">días completados ({pct}%)</div>
         <div className="barra-progreso"><i style={{ width: `${pct}%` }} /></div>
       </div>
+
+      {categoria && hoyCompleto && (
+        <div className="tarjeta aviso-etapa" style={{ cursor: 'default' }}>
+          <span className="num">Etapa actual</span>
+          <h3 style={{ margin: '4px 0' }}>Categoría: {categoria.nombre}</h3>
+          <p style={{ fontSize: 13.5 }}>
+            {siguiente
+              ? `Te faltan ${siguiente.desde - leidos.size} capítulos para llegar a ${siguiente.nombre} (${siguiente.desde}). `
+              : '¡Llegaste a la etapa final! '}
+            Ruta sugerida: {categoria.rutaTexto}.
+          </p>
+        </div>
+      )}
+      <TarjetaLector leidos={leidos} conRuta />
 
       <div className="tarjeta" style={{ borderColor: '#c9a227', cursor: 'default' }}>
         <span className="num">Hoy · Día {hoy} de {total}</span>

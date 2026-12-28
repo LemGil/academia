@@ -6,6 +6,7 @@ import { cargarLeidos } from '../biblia/progresoBiblia'
 import { cargarRevelados } from '../biblia/versiculosRevelados'
 import { cargarDatosProgreso } from '../academia/progreso'
 import { Icono } from '../componentes/Icono'
+import { TarjetaLector } from '../biblia/TarjetaLector'
 
 interface Props {
   /** Ir a la pestaña Biblia en un capítulo dado. */
@@ -93,6 +94,9 @@ export const PantallaInicio: React.FC<Props> = ({
           </button>
         </div>
       )}
+
+      {/* Categoría del lector, racha e insignias (v1.8.8) */}
+      <TarjetaLector leidos={leidosBiblia} conRuta conInsignias />
 
       <div className="progreso-resumen">
         <div className="progreso-caja">

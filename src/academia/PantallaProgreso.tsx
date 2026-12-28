@@ -18,6 +18,7 @@ import { cargarLeidos, reiniciarLeidos } from '../biblia/progresoBiblia'
 import { DialogoConfirmacion } from '../componentes/DialogoConfirmacion'
 import { Icono } from '../componentes/Icono'
 import { construirHistorial, etiquetaFecha } from '../inicio/historial'
+import { TarjetaLector } from '../biblia/TarjetaLector'
 
 export const PantallaProgreso: React.FC<{ academias: Academia[]; alAbrirAcademia: (id: string) => void }> = ({ academias, alAbrirAcademia }) => {
   const [leidosTemas, setLeidosTemas] = useState<Set<string>>(() => temasLeidos())
@@ -73,6 +74,9 @@ export const PantallaProgreso: React.FC<{ academias: Academia[]; alAbrirAcademia
           <div className="et">capítulos bíblicos leídos</div>
         </div>
       </div>
+
+      {/* Categorías del lector, insignias y ruta sugerida (v1.8.8) */}
+      <TarjetaLector leidos={leidosBiblia} conRuta conInsignias />
 
       {academias.length > 0 && (
         <p className="resumen-estados">

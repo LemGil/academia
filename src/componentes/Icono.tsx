@@ -3,7 +3,7 @@ import React from 'react'
 export type NombreIcono =
   | 'academias' | 'biblia' | 'chat' | 'plan' | 'progreso' | 'inicio' | 'historial'
   | 'bloqueada' | 'concluida' | 'encuentro' | 'importar' | 'eliminar'
-  | 'guardar' | 'copiar' | 'escanear' | 'ajustes' | 'tarjeta' | 'nivel'
+  | 'guardar' | 'copiar' | 'escanear' | 'ajustes' | 'tarjeta' | 'nivel' | 'insignia'
   | 'abierto' | 'vacio' | 'compartir' | 'nota' | 'persona' | 'aviso' | 'idea' | 'aplicar'
 
 interface Props {
@@ -88,5 +88,7 @@ export const Icono: React.FC<Props> = ({ nombre, tamano, relleno = false, classN
       return (<svg {...comun}><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-4 10.5c.8.6 1 1.3 1 2.5h6c0-1.2.2-1.9 1-2.5A6 6 0 0 0 12 3z" /></svg>)
     case 'aplicar':
       return (<svg {...comun}><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" /></svg>)
+    case 'insignia':
+      return (<svg {...comun}><circle cx="12" cy="9" r="5" /><path d="m9.5 13-1.5 7 4-2.4L16 20l-1.5-7" /><path d="m9.8 9 1.6 1.6 3-3.2" /></svg>)
   }
 }
