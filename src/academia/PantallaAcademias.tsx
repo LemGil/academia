@@ -181,6 +181,19 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
     }
   }
 
+  const dialogoBorrado = confirmandoBorrado ? (
+    <DialogoConfirmacion
+      titulo={IDS_INCLUIDAS.has(confirmandoBorrado.id) ? 'Quitar actualización' : 'Eliminar academia'}
+      mensaje={IDS_INCLUIDAS.has(confirmandoBorrado.id)
+        ? `¿Quitar la actualización de «${confirmandoBorrado.titulo}»? Volverá la versión incluida en la app.`
+        : `¿Eliminar la academia «${confirmandoBorrado.titulo}»?`}
+      textoConfirmar={IDS_INCLUIDAS.has(confirmandoBorrado.id) ? 'Quitar actualización' : 'Eliminar'}
+      peligroso
+      onCancelar={() => setConfirmandoBorrado(null)}
+      onConfirmar={() => void ejecutarBorrado(confirmandoBorrado)}
+    />
+  ) : null
+
   if (vista.tipo === 'lector' && contenido && 'codigo' in contenido) {
     const { academia, codigo } = contenido
     const idx = academia.codigos.findIndex((c) => c.id === codigo.id)
@@ -338,6 +351,7 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
             {esActualizacion ? <><Icono nombre="eliminar" tamano={16} /> Quitar actualización (vuelve la incluida)</> : <><Icono nombre="eliminar" tamano={16} /> Eliminar academia</>}
           </button>
         )}
+      {dialogoBorrado}
       </div>
     )
   }
@@ -477,18 +491,7 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
           </div>
         )
       })}
-      {confirmandoBorrado && (
-        <DialogoConfirmacion
-          titulo={IDS_INCLUIDAS.has(confirmandoBorrado.id) ? 'Quitar actualización' : 'Eliminar academia'}
-          mensaje={IDS_INCLUIDAS.has(confirmandoBorrado.id)
-            ? `¿Quitar la actualización de «${confirmandoBorrado.titulo}»? Volverá la versión incluida en la app.`
-            : `¿Eliminar la academia «${confirmandoBorrado.titulo}»?`}
-          textoConfirmar={IDS_INCLUIDAS.has(confirmandoBorrado.id) ? 'Quitar actualización' : 'Eliminar'}
-          peligroso
-          onCancelar={() => setConfirmandoBorrado(null)}
-          onConfirmar={() => void ejecutarBorrado(confirmandoBorrado)}
-        />
-      )}
+      {dialogoBorrado}
     </div>
   )
 }
