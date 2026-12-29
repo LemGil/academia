@@ -45,6 +45,23 @@ export function nombreDeNivel(a: Academia): string {
   return a.nivel?.trim() ? a.nivel : NOMBRE_SIN_NIVEL
 }
 
+/**
+ * Clave estable de un nivel para agrupar: el nombre sin importar
+ * mayúsculas, acentos ni espacios repetidos. Antes se agrupaba solo por
+ * `nivelOrden`, así que el mismo nivel «I» con dos órdenes distintos
+ * (p. ej. uno escrito a mano) aparecía como dos niveles separados.
+ * Si dos paquetes traen el mismo nombre con órdenes distintos, manda
+ * el menor orden presente en el grupo.
+ */
+export function claveNivel(nombre: string): string {
+  return nombre
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 export interface ProgresoAcademia {
   total: number
   nLeidos: number
@@ -95,26 +112,29 @@ export function agruparPorNiveles(
   academias: Academia[],
   datos: DatosProgreso,
 ): CatalogoPorNiveles {
-  const porOrden = new Map<number, Academia[]>()
+  const porClave = new Map<string, { orden: number; academias: Academia[] }>()
   const sinNivel: Academia[] = []
   for (const a of academias) {
     const orden = ordenDeNivel(a)
-    if (orden === null) sinNivel.push(a)
+    const nombre = a.nivel?.trim()
+    if (orden === null && !nombre) sinNivel.push(a)
     else {
-      const lista = porOrden.get(orden) ?? []
-      lista.push(a)
-      porOrden.set(orden, lista)
+      const clave = claveNivel(nombre ?? `orden ${orden}`)
+      const grupo = porClave.get(clave) ?? { orden: orden ?? Number.MAX_SAFE_INTEGER, academias: [] }
+      grupo.academias.push(a)
+      if (orden !== null && orden < grupo.orden) grupo.orden = orden
+      porClave.set(clave, grupo)
     }
   }
-  const ordenes = [...porOrden.keys()].sort((x, y) => x - y)
+  const gruposOrdenados = [...porClave.values()].sort((x, y) => x.orden - y.orden)
   const resultantes = new Set<number>(datos.desbloqueados)
   const grupos: GrupoNivel[] = []
   // La cadena: el primer nivel presente está abierto; cada siguiente se
   // abre si ya estaba guardado como desbloqueado o si TODAS las academias
   // de los niveles anteriores presentes están concluidas.
   let anterioresConcluidas = true
-  ordenes.forEach((orden, i) => {
-    const delNivel = porOrden.get(orden)!
+  gruposOrdenados.forEach((grupoNivel, i) => {
+    const { orden, academias: delNivel } = grupoNivel
     const desbloqueado = i === 0 || resultantes.has(orden) || anterioresConcluidas
     if (desbloqueado) resultantes.add(orden)
     grupos.push({
