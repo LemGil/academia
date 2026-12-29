@@ -245,14 +245,73 @@ export async function leerTextosPaquetes(): Promise<Map<string, string>> {
   return mapa
 }
 
-/** Borra el paquete importado. Si la academia venía incluida en la APK,
- *  al refrescar el catálogo reaparece la versión incluida. */
-export async function borrarPaqueteImportado(id: string) {
-  try {
-    await Filesystem.deleteFile({ path: `${DIR_PAQUETES}/${id}.json`, directory: Directory.Data })
-  } catch {
-    // Ya no está el archivo (borrado antes o nunca se escribió): el
-    // objetivo —que la academia salga del catálogo— ya se cumplió.
-    // Sin esto, un paquete fantasma quedaba imposible de eliminar.
+/** Borra todos los archivos del paquete importado. Las versiones antiguas
+ *  podían conservar el nombre original del archivo en vez de `{id}.json`,
+ *  por eso también se busca el id dentro del contenido. Los errores reales
+ *  se propagan al diálogo: nunca se informa éxito si el archivo sigue ahí. */
+export async function borrarPaqueteImportado(id: string): Promise<{ eliminados: number }> {
+  if (!/^[a-z0-9-]+$/.test(id)) {
+    throw new Error('El identificador de la Academia no es válido.')
   }
+
+  let archivos: string[]
+  try {
+    const res = await Filesystem.readdir({ path: DIR_PAQUETES, directory: Directory.Data })
+    archivos = res.files.map((f) => f.name).filter((nombre) => nombre.endsWith('.json'))
+  } catch (error) {
+    if (esArchivoAusente(error)) return { eliminados: 0 }
+    throw error
+  }
+
+  const candidatos: string[] = []
+  for (const nombre of archivos) {
+    if (nombre === `${id}.json`) {
+      candidatos.push(nombre)
+      continue
+    }
+    let texto: string
+    try {
+      const res = await Filesystem.readFile({
+        path: `${DIR_PAQUETES}/${nombre}`,
+        directory: Directory.Data,
+        encoding: Encoding.UTF8,
+      })
+      texto = res.data as string
+    } catch (error) {
+      if (!esArchivoAusente(error)) {
+        throw new Error(`No se pudo revisar «${nombre}»: ${mensajeDeError(error)}`)
+      }
+      continue
+    }
+    try {
+      if (validarPaquete(texto).id === id) candidatos.push(nombre)
+    } catch {
+      // No se elimina un JSON dañado si no se puede confirmar que pertenece
+      // a esta Academia. El archivo normal `{id}.json` sí se reconoce arriba.
+    }
+  }
+
+  for (const nombre of candidatos) {
+    try {
+      await Filesystem.deleteFile({ path: `${DIR_PAQUETES}/${nombre}`, directory: Directory.Data })
+    } catch (error) {
+      if (!esArchivoAusente(error)) {
+        throw new Error(`No se pudo borrar «${nombre}»: ${mensajeDeError(error)}`)
+      }
+    }
+  }
+  return { eliminados: candidatos.length }
+}
+
+function esArchivoAusente(error: unknown): boolean {
+  const mensaje = mensajeDeError(error)
+  return /enoent|does not exist|not found|no such file/i.test(mensaje)
+}
+
+function mensajeDeError(error: unknown): string {
+  if (error instanceof Error) return error.message
+  if (error && typeof error === 'object' && 'message' in error) {
+    return String((error as { message: unknown }).message)
+  }
+  return String(error ?? 'error desconocido')
 }

@@ -165,12 +165,19 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
     setConfirmandoBorrado(null)
     const esActualizacion = IDS_INCLUIDAS.has(a.id)
     try {
-      await borrarPaqueteImportado(a.id)
-      setAviso({ ok: true, texto: esActualizacion ? 'Actualización retirada: volvió la versión incluida.' : 'Academia eliminada.' })
+      const resultado = await borrarPaqueteImportado(a.id)
+      const texto = resultado.eliminados > 0
+        ? esActualizacion
+          ? 'Actualización retirada: volvió la versión incluida.'
+          : 'Academia eliminada.'
+        : 'El archivo de esta Academia ya no estaba guardado. Actualicé la lista.'
+      setAviso({ ok: true, texto })
       setVista({ tipo: 'lista' })
       await alRefrescarCatalogo()
-    } catch {
-      setAviso({ ok: false, texto: 'No se pudo eliminar el paquete.' })
+    } catch (error) {
+      const mensaje = error instanceof Error ? error.message : 'error desconocido'
+      setAviso({ ok: false, texto: `No se pudo eliminar la Academia: ${mensaje}` })
+      setVista({ tipo: 'lista' })
     }
   }
 
