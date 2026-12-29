@@ -248,5 +248,11 @@ export async function leerTextosPaquetes(): Promise<Map<string, string>> {
 /** Borra el paquete importado. Si la academia venía incluida en la APK,
  *  al refrescar el catálogo reaparece la versión incluida. */
 export async function borrarPaqueteImportado(id: string) {
-  await Filesystem.deleteFile({ path: `${DIR_PAQUETES}/${id}.json`, directory: Directory.Data })
+  try {
+    await Filesystem.deleteFile({ path: `${DIR_PAQUETES}/${id}.json`, directory: Directory.Data })
+  } catch {
+    // Ya no está el archivo (borrado antes o nunca se escribió): el
+    // objetivo —que la academia salga del catálogo— ya se cumplió.
+    // Sin esto, un paquete fantasma quedaba imposible de eliminar.
+  }
 }

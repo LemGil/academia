@@ -226,6 +226,17 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
         <p>
           <span className={`chip-estado estado-${estado}`}>{TEXTO_ESTADO_ACADEMIA[estado]}</span>
         </p>
+        {estado === 'bloqueada' && (
+          <div className="tarjeta" style={{ cursor: 'default' }}>
+            <h3><Icono nombre="bloqueada" tamano={18} /> Academia bloqueada</h3>
+            <p>
+              Esta academia pertenece a un nivel que todavía no se abre: se desbloquea
+              al concluir todas las academias de los niveles anteriores.
+              Mientras tanto puedes administrarla desde aquí, pero sus códigos
+              permanecen cerrados.
+            </p>
+          </div>
+        )}
         <div style={{ maxWidth: 420 }}>
           <div className="barra-progreso lectura">
             <i style={{ width: `${prog.total ? Math.round((prog.nLeidos / prog.total) * 100) : 0}%` }} />
@@ -285,7 +296,7 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
             </div>
           </div>
         )}
-        {academia.codigos.map((c) => {
+        {estado !== 'bloqueada' && academia.codigos.map((c) => {
           const leido = leidos.has(c.id)
           const practicado = practicados.has(c.id)
           return (
@@ -401,10 +412,32 @@ export const PantallaAcademias: React.FC<Props> = ({ academias, importadas, alRe
               const conclusion = concluidas.get(a.id)
               if (est === 'bloqueada') {
                 return (
-                  <div key={a.id} className="tarjeta bloqueada">
-                    <span className="num">{a.numero}</span>
-                    <h3>{a.titulo}</h3>
-                    <p><Icono nombre="bloqueada" tamano={15} /> Se abre al concluir todas las academias del nivel anterior.</p>
+                  <div key={a.id} className="tarjeta bloqueada" style={{ cursor: 'default' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+                      <button
+                        onClick={() => setVista({ tipo: 'academia', id: a.id })}
+                        style={{ background: 'none', border: 'none', color: 'inherit', textAlign: 'left', padding: 0, cursor: 'pointer', flex: 1 }}
+                      >
+                        <span className="num">{a.numero}</span>
+                        <h3>{a.titulo}</h3>
+                      </button>
+                      {importadas.has(a.id) && (
+                        <button
+                          className="btn-secundario"
+                          onClick={() => alBorrarImportada(a)}
+                          aria-label={`Eliminar academia ${a.titulo}`}
+                          style={{ flexShrink: 0, padding: '6px 8px' }}
+                        >
+                          <Icono nombre="eliminar" tamano={16} />
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => setVista({ tipo: 'academia', id: a.id })}
+                      style={{ background: 'none', border: 'none', color: 'inherit', textAlign: 'left', padding: 0, cursor: 'pointer' }}
+                    >
+                      <p><Icono nombre="bloqueada" tamano={15} /> Se abre al concluir todas las academias del nivel anterior. Toca para verla y administrarla.</p>
+                    </button>
                   </div>
                 )
               }

@@ -92,6 +92,25 @@ describe('niveles: agrupación y desbloqueo', () => {
     expect(sinNivel.desbloqueado).toBe(true)
     expect(r.grupos[1].desbloqueado).toBe(false)
   })
+
+  it('el mismo nivel escrito con distinto orden no crea dos grupos', () => {
+    // Regresión 2026-12-29: dos paquetes con el mismo nombre de nivel
+    // («NIVEL I») pero distinto nivelOrden aparecían como 2 Niveles I.
+    const conOrden1: Academia = {
+      ...academia('lemgil-1', 1),
+      nivel: 'NIVEL I: FUNDAMENTOS',
+      nivelOrden: 1,
+    }
+    const conOrdenDistinto: Academia = {
+      ...academia('lemgil-2', 7),
+      nivel: '  nivel i: fundamentos ',
+      nivelOrden: 7,
+    }
+    const r = agruparPorNiveles([conOrdenDistinto, conOrden1], datos())
+    expect(r.grupos).toHaveLength(1)
+    expect(r.grupos[0].orden).toBe(1)
+    expect(r.grupos[0].academias.map((a) => a.id).sort()).toEqual(['lemgil-1', 'lemgil-2'])
+  })
 })
 
 describe('niveles: estados de la academia', () => {
