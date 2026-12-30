@@ -1,21 +1,32 @@
 /* Academia del Espíritu — app del estudiante */
 :root {
-  --petroleo: #0f3d3e;
-  --petroleo-osc: #0a2a2b;
-  --dorado: #c9a227;
-  --dorado-claro: #e8c95a;
+  --petroleo: #1A3A4A;
+  --petroleo-osc: #10252F;
+  --dorado: #C8A75D;
+  --dorado-claro: #C8A75D;
+  --dorado-legible: #7A5F22;
+  --marfil: #F7F3E9;
+  --carbon: #2E2E2E;
+  --blanco: #FFFFFF;
+  --gris-claro: #D9D9D9;
+  --fuente-titulos: 'Cinzel', 'Palatino Linotype', serif;
+  --fuente-lectura: 'Crimson Pro', Georgia, serif;
+  --fuente-ui: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --radio-control: 8px;
+  --radio-tarjeta: 12px;
 }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
 body {
   margin: 0;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--fuente-ui);
   background: var(--petroleo-osc);
-  color: #f2ede0;
+  color: var(--marfil);
   -webkit-tap-highlight-color: transparent;
 }
-button { font-family: inherit; }
+button, input, textarea, select { font-family: var(--fuente-ui); }
+h1, h2, h3, h4 { font-family: var(--fuente-titulos); }
 
 /* ---------- Portada ---------- */
 .portada {
@@ -41,13 +52,13 @@ button { font-family: inherit; }
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   font-size: 44px;
-  background: rgba(201, 162, 39, 0.08);
+  background: rgba(200, 167, 93, 0.08);
 }
 .btn-primario {
   background: var(--dorado);
-  color: #1a1405;
+  color: var(--carbon);
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radio-control);
   padding: 14px 34px;
   font-size: 18px;
   font-weight: bold;
@@ -68,7 +79,7 @@ button { font-family: inherit; }
 .contenido { flex: 1; overflow-y: auto; }
 .pestanas {
   display: flex;
-  border-top: 1px solid rgba(201, 162, 39, 0.35);
+  border-top: 1px solid rgba(200, 167, 93, 0.35);
   background: var(--petroleo-osc);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -91,7 +102,7 @@ button { font-family: inherit; }
 .pestanas button.activo {
   color: var(--dorado-claro);
   font-weight: bold;
-  background: rgba(201, 162, 39, 0.18);
+  background: rgba(200, 167, 93, 0.18);
   box-shadow: inset 0 3px 0 var(--dorado);
 }
 .pestanas button.activo .ico { transform: scale(1.15); }
@@ -108,8 +119,8 @@ button { font-family: inherit; }
   width: 100%;
   text-align: left;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(201, 162, 39, 0.35);
-  border-radius: 14px;
+  border: 1px solid rgba(200, 167, 93, 0.35);
+  border-radius: var(--radio-tarjeta);
   padding: 16px;
   margin-bottom: 12px;
   color: inherit;
@@ -147,7 +158,7 @@ button { font-family: inherit; }
   font-size: 16px;
   color: transparent;
 }
-.fila-codigo.leido .check { background: var(--dorado); color: #1a1405; }
+.fila-codigo.leido .check { background: var(--dorado); color: var(--carbon); }
 .fila-codigo .txt { flex: 1; }
 .flecha { color: var(--dorado); font-size: 22px; }
 .nota-version { text-align: center; color: #8f8468; font-size: 12px; margin-top: 24px; }
@@ -157,6 +168,17 @@ button { font-family: inherit; }
 .lector.tema-nocturno { background: #101418; color: #e8e2d4; }
 .lector.tema-diurno { background: #fdfbf5; color: #2b2620; }
 .lector.tema-sepia { background: #f3e9d2; color: #43351f; }
+.tema-diurno .btn-atras, .tema-sepia .btn-atras,
+.tema-diurno .lector-temas button.activo, .tema-sepia .lector-temas button.activo,
+.tema-diurno .lector-cuerpo h1, .tema-sepia .lector-cuerpo h1,
+.tema-diurno .lector-cuerpo h2, .tema-sepia .lector-cuerpo h2,
+.tema-diurno .lector-cuerpo h3, .tema-sepia .lector-cuerpo h3,
+.tema-diurno .lector-cuerpo h4, .tema-sepia .lector-cuerpo h4,
+.tema-diurno .lector-cuerpo a, .tema-sepia .lector-cuerpo a,
+.tema-diurno .lector-cuerpo .versiculo .n, .tema-sepia .lector-cuerpo .versiculo .n,
+.tema-diurno .nota-quote .nota-titulo, .tema-sepia .nota-quote .nota-titulo {
+  color: var(--dorado-legible);
+}
 /* v1.7.3: barra y línea de controles en UN cabezal fijo — la línea de
    temas/versiones ya no se va con el texto al leer (punto 10). */
 .lector-cabeza {
@@ -172,7 +194,7 @@ button { font-family: inherit; }
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border-bottom: 1px solid rgba(201, 162, 39, 0.3);
+  border-bottom: 1px solid rgba(200, 167, 93, 0.3);
 }
 .btn-atras {
   background: none; border: none;
@@ -194,10 +216,10 @@ button { font-family: inherit; }
   font-size: 14px;
   cursor: pointer;
 }
-.lector-temas { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid rgba(201, 162, 39, 0.18); }
+.lector-temas { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid rgba(200, 167, 93, 0.18); }
 .lector-temas button {
   background: none;
-  border: 1px solid rgba(201, 162, 39, 0.5);
+  border: 1px solid rgba(200, 167, 93, 0.5);
   border-radius: 20px;
   padding: 5px 14px;
   font-size: 13px;
@@ -212,13 +234,14 @@ button { font-family: inherit; }
   width: 100%;
   margin: 0 auto;
   padding: 8px 20px 24px;
+  font-family: var(--fuente-lectura);
   line-height: 1.8;
 }
 .lector-cuerpo h1 { color: var(--dorado); font-size: 1.55em; line-height: 1.3; margin: 1em 0 0.5em; }
 .lector-cuerpo h2 { color: var(--dorado); font-size: 1.35em; margin: 1.2em 0 0.5em; }
 .lector-cuerpo h3 { color: var(--dorado); font-size: 1.12em; margin: 1.1em 0 0.4em; }
 .lector-cuerpo h4 { color: var(--dorado); font-size: 1em; margin: 1.1em 0 0.4em; }
-.lector-cuerpo hr { border: none; border-top: 1px solid rgba(201, 162, 39, 0.4); width: 55%; margin: 1.5em auto; }
+.lector-cuerpo hr { border: none; border-top: 1px solid rgba(200, 167, 93, 0.4); width: 55%; margin: 1.5em auto; }
 .lector-cuerpo ol { padding-left: 1.5em; }
 .lector-cuerpo mark { background: rgba(250, 204, 21, 0.35); color: inherit; padding: 0 2px; border-radius: 3px; }
 .lector-cuerpo a { color: var(--dorado); }
@@ -241,8 +264,8 @@ button { font-family: inherit; }
 }
 .nota-bloque .nota-titulo { font-weight: bold; margin-bottom: 4px; }
 .nota-bloque p { margin: 0.3em 0; }
-.nota-quote { border-left-color: #c9a24a; background: rgba(201, 162, 74, 0.13); }
-.nota-quote .nota-titulo { color: #c9a24a; }
+.nota-quote { border-left-color: var(--dorado); background: rgba(200, 167, 93, 0.13); }
+.nota-quote .nota-titulo { color: var(--dorado); }
 .nota-idea { border-left-color: #0284c7; background: rgba(2, 132, 199, 0.13); }
 .nota-idea .nota-titulo { color: #0284c7; }
 .nota-tip { border-left-color: #059669; background: rgba(5, 150, 105, 0.13); }
@@ -263,7 +286,7 @@ button { font-family: inherit; }
    pantalla (debajo va el menú, que ya la respeta); sumarla dejaba el
    botón flotando lejos del menú en teléfonos con gestos (punto 11). */
 .lector-pie {
-  border-top: 1px solid rgba(201, 162, 39, 0.3);
+  border-top: 1px solid rgba(200, 167, 93, 0.3);
   padding: 12px 16px 14px;
   position: sticky;
   bottom: 0;
@@ -276,7 +299,7 @@ button { font-family: inherit; }
   background: none;
   border: 1px solid var(--dorado);
   color: var(--dorado);
-  border-radius: 10px;
+  border-radius: var(--radio-control);
   padding: 9px 14px;
   font-size: 15px;
   cursor: pointer;
@@ -290,13 +313,13 @@ button { font-family: inherit; }
   border: 2px solid var(--dorado);
   background: none;
   color: var(--dorado);
-  border-radius: 12px;
+  border-radius: var(--radio-control);
   padding: 12px;
   font-size: 16px;
   font-weight: bold;
   cursor: pointer;
 }
-.btn-leido.si { background: var(--dorado); color: #1a1405; }
+.btn-leido.si { background: var(--dorado); color: var(--carbon); }
 
 /* ---------- Biblia ---------- */
 .selector-version { display: flex; gap: 8px; padding: 12px 14px 0; max-width: 720px; margin: 0 auto; }
@@ -304,14 +327,14 @@ button { font-family: inherit; }
 .selector-version button {
   flex: 1;
   background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(201,162,39,0.4);
+  border: 1px solid rgba(200, 167, 93,0.4);
   color: #e8dfc8;
-  border-radius: 10px;
+  border-radius: var(--radio-control);
   padding: 9px 4px;
   font-size: 14px;
   cursor: pointer;
 }
-.selector-version button.activo { background: var(--dorado); color: #1a1405; font-weight: bold; border-color: var(--dorado); }
+.selector-version button.activo { background: var(--dorado); color: var(--carbon); font-weight: bold; border-color: var(--dorado); }
 .rejilla-libros {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -322,9 +345,9 @@ button { font-family: inherit; }
 }
 .rejilla-libros button {
   background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(201,162,39,0.3);
+  border: 1px solid rgba(200, 167, 93,0.3);
   color: #f0e8d2;
-  border-radius: 10px;
+  border-radius: var(--radio-control);
   padding: 10px 4px;
   font-size: 13px;
   cursor: pointer;
@@ -348,21 +371,21 @@ button { font-family: inherit; }
 }
 .rejilla-caps button {
   aspect-ratio: 1;
-  border-radius: 10px;
-  border: 1px solid rgba(201,162,39,0.4);
+  border-radius: var(--radio-control);
+  border: 1px solid rgba(200, 167, 93,0.4);
   background: rgba(255,255,255,0.05);
   color: #f0e8d2;
   font-size: 16px;
   cursor: pointer;
 }
-.rejilla-caps button.leido { background: rgba(201,162,39,0.25); border-color: var(--dorado); color: var(--dorado-claro); }
+.rejilla-caps button.leido { background: rgba(200, 167, 93,0.25); border-color: var(--dorado); color: var(--dorado-claro); }
 .buscador { padding: 12px 14px 0; max-width: 720px; margin: 0 auto; }
 .lista .buscador { padding: 0; margin: 0 0 10px; max-width: none; }
 .buscador input {
   width: 100%;
   background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(201,162,39,0.4);
-  border-radius: 12px;
+  border: 1px solid rgba(200, 167, 93,0.4);
+  border-radius: var(--radio-control);
   padding: 12px 14px;
   color: #fff;
   font-size: 16px;
@@ -379,8 +402,8 @@ button { font-family: inherit; }
 .progreso-caja {
   flex: 1;
   background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(201,162,39,0.35);
-  border-radius: 14px;
+  border: 1px solid rgba(200, 167, 93,0.35);
+  border-radius: var(--radio-tarjeta);
   padding: 16px 12px;
   text-align: center;
 }
@@ -389,9 +412,9 @@ button { font-family: inherit; }
 .btn-secundario {
   width: 100%;
   background: none;
-  border: 1px solid rgba(201,162,39,0.5);
+  border: 1px solid rgba(200, 167, 93,0.5);
   color: var(--dorado);
-  border-radius: 12px;
+  border-radius: var(--radio-control);
   padding: 12px;
   font-size: 15px;
   margin-top: 18px;
@@ -436,9 +459,9 @@ button { font-family: inherit; }
   text-align: center;
   font-size: 17px;
   color: #f2ede0;
-  background: rgba(201, 162, 39, 0.12);
-  border: 1px solid rgba(201, 162, 39, 0.45);
-  border-radius: 12px;
+  background: rgba(200, 167, 93, 0.12);
+  border: 1px solid rgba(200, 167, 93, 0.45);
+  border-radius: var(--radio-tarjeta);
   padding: 10px 12px;
   margin: 0 4px 10px;
 }
@@ -448,7 +471,7 @@ button { font-family: inherit; }
   text-align: center;
 }
 .chat-seccion { color: var(--dorado); font-size: 17px; margin: 20px 4px 10px; }
-.chat-fijada { border-color: var(--dorado); background: rgba(201, 162, 39, 0.10); }
+.chat-fijada { border-color: var(--dorado); background: rgba(200, 167, 93, 0.10); }
 .chat-nota { color: #cfc4a8; font-size: 14px; margin: 8px 4px; }
 .chat-error { color: #ff9d94; font-size: 14px; }
 .chat-ok { color: #9fd48a; font-size: 14px; }
@@ -457,8 +480,8 @@ button { font-family: inherit; }
 .chat-entrada {
   width: 100%;
   background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(201,162,39,0.4);
-  border-radius: 12px;
+  border: 1px solid rgba(200, 167, 93,0.4);
+  border-radius: var(--radio-control);
   padding: 12px 14px;
   color: #fff;
   font-size: 16px;
@@ -482,15 +505,15 @@ button { font-family: inherit; }
 }
 .chat-burbuja {
   max-width: 82%;
-  border-radius: 14px;
+  border-radius: var(--radio-tarjeta);
   padding: 10px 12px;
   font-size: 15px;
 }
 .chat-burbuja p { margin: 0; white-space: pre-wrap; word-break: break-word; }
 .chat-burbuja.mia {
   align-self: flex-end;
-  background: rgba(201, 162, 39, 0.22);
-  border: 1px solid rgba(201, 162, 39, 0.55);
+  background: rgba(200, 167, 93, 0.22);
+  border: 1px solid rgba(200, 167, 93, 0.55);
 }
 .chat-burbuja.suya {
   align-self: flex-start;
@@ -502,14 +525,14 @@ button { font-family: inherit; }
   display: flex;
   gap: 8px;
   padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(201, 162, 39, 0.3);
+  border-top: 1px solid rgba(200, 167, 93, 0.3);
   background: var(--petroleo-osc);
   position: sticky;
   bottom: 0;
 }
 .chat-escribir .chat-entrada { margin-bottom: 0; flex: 1; }
 .chat-enviar { padding: 10px 18px; font-size: 15px; }
-.solicitud-contacto { border-color: var(--dorado); background: rgba(201, 162, 39, 0.12); }
+.solicitud-contacto { border-color: var(--dorado); background: rgba(200, 167, 93, 0.12); }
 .solicitud-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .solicitud-acciones .btn-primario, .solicitud-acciones .btn-secundario { flex: 1; }
 .solicitud-rechazar { border-color: rgba(255, 120, 110, 0.55); color: #ffb0a8; }
@@ -540,31 +563,31 @@ button { font-family: inherit; }
   background: rgba(255, 255, 255, 0.06); color: #cfc4a8;
   border: 1px solid rgba(255, 255, 255, 0.2); font-family: inherit;
 }
-.chip-marca.activo { background: var(--dorado); color: #1a1405; border-color: var(--dorado); font-weight: 600; }
+.chip-marca.activo { background: var(--dorado); color: var(--carbon); border-color: var(--dorado); font-weight: 600; }
 
 /* --- v1.7.2: canal, cercanía, Biblia compacta y colores por estado --- */
 
 /* Canal: lo nuevo resaltado */
-.tarjeta.mensaje-nuevo { background: rgba(201, 162, 39, 0.14); border-color: rgba(201, 162, 39, 0.6); }
+.tarjeta.mensaje-nuevo { background: rgba(200, 167, 93, 0.14); border-color: rgba(200, 167, 93, 0.6); }
 .chip-nuevo { margin-left: 8px; color: var(--dorado); font-weight: 700; font-size: 11px; }
 
 /* Ajustes: modo de la cercanía */
 .selector-modo-cercania { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .selector-modo-cercania button {
-  padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.06);
+  padding: 10px 12px; border-radius: var(--radio-control); background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.2); color: #f0e8d2;
   font-family: inherit; font-size: 14px; text-align: left; cursor: pointer;
 }
-.selector-modo-cercania button.activo { background: var(--dorado); color: #1a1405; border-color: var(--dorado); font-weight: 600; }
+.selector-modo-cercania button.activo { background: var(--dorado); color: var(--carbon); border-color: var(--dorado); font-weight: 600; }
 
 /* Biblia: pestañas AT | NT (el título se acorta solo en pantallas estrechas) */
 .pestanas-testamento { display: flex; gap: 8px; margin: 10px 0 4px; }
 .pestanas-testamento button {
-  flex: 1; padding: 10px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(201, 162, 39, 0.35); color: #cfc4a8;
+  flex: 1; padding: 10px 8px; border-radius: var(--radio-control); background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(200, 167, 93, 0.35); color: #cfc4a8;
   font-family: inherit; font-size: 15px; cursor: pointer;
 }
-.pestanas-testamento button.activo { background: var(--dorado); color: #1a1405; border-color: var(--dorado); font-weight: 700; }
+.pestanas-testamento button.activo { background: var(--dorado); color: var(--carbon); border-color: var(--dorado); font-weight: 700; }
 .pestanas-testamento .corto { display: none; }
 @media (max-width: 460px) {
   .pestanas-testamento .largo { display: none; }
@@ -572,7 +595,7 @@ button { font-family: inherit; }
 }
 
 /* Biblia: libros por estado — dorado leyéndose, verde terminado */
-.rejilla-libros button.en-curso { border-color: var(--dorado); color: #e8c85a; background: rgba(201, 162, 39, 0.10); }
+.rejilla-libros button.en-curso { border-color: var(--dorado); color: var(--dorado); background: rgba(200, 167, 93, 0.10); }
 .rejilla-libros button.terminado { border-color: #9fd48a; color: #9fd48a; background: rgba(159, 212, 138, 0.10); }
 .rejilla-libros button.terminado .pct { color: #9fd48a; }
 
@@ -582,7 +605,7 @@ button { font-family: inherit; }
 .lector-temas > button { flex: none; }
 .lector-temas .selector-version {
   padding: 0 0 0 10px; margin: 0 0 0 4px; max-width: none; flex: none;
-  border-left: 1px solid rgba(201, 162, 39, 0.3);
+  border-left: 1px solid rgba(200, 167, 93, 0.3);
 }
 .lector-temas .selector-version button { flex: none; padding: 5px 10px; border-radius: 20px; font-size: 13px; }
 /* v1.7.3 (punto 9): dentro del lector, las versiones siguen el tema —
@@ -596,7 +619,7 @@ button { font-family: inherit; }
 .lector.tema-diurno .selector-version button.activo,
 .lector.tema-sepia .selector-version button.activo {
   background: var(--dorado);
-  color: #1a1405;
+  color: var(--carbon);
   border-color: var(--dorado);
 }
 
@@ -612,7 +635,7 @@ button { font-family: inherit; }
 
 /* Academias: la tarjeta se pinta según su estado */
 .tarjeta { position: relative; }
-.tarjeta.estado-en-curso { border-left: 4px solid var(--dorado); background: rgba(201, 162, 39, 0.07); }
+.tarjeta.estado-en-curso { border-left: 4px solid var(--dorado); background: rgba(200, 167, 93, 0.07); }
 .tarjeta.estado-lista-encuentro { border-left: 4px solid #e8912d; background: rgba(232, 145, 45, 0.10); }
 .tarjeta.estado-concluida { border-left: 4px solid #9fd48a; background: rgba(159, 212, 138, 0.07); }
 .tarjeta.estado-concluida h3 { padding-right: 36px; }
@@ -642,7 +665,7 @@ button { font-family: inherit; }
 /* ---------- Versículos Revelados (v1.8.0) ---------- */
 /* Tocar un versículo lo marca; el guardado lleva su ⭐ al final. */
 .versiculo { cursor: pointer; border-radius: 8px; padding: 2px 6px; margin-left: -6px; margin-right: -6px; }
-.versiculo.seleccionado { background: rgba(201, 162, 39, 0.28); }
+.versiculo.seleccionado { background: rgba(200, 167, 93, 0.28); }
 .versiculo.guardado { box-shadow: inset 3px 0 0 var(--dorado); }
 .versiculo .estrella { font-size: 0.8em; }
 .pista-seleccion { text-align: center; opacity: 0.55; font-size: 0.8em; margin-top: 1.2em; }
@@ -667,23 +690,23 @@ button { font-family: inherit; }
 }
 .barra-seleccion button {
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(201, 162, 39, 0.5);
+  border: 1px solid rgba(200, 167, 93, 0.5);
   color: #f2ede0;
-  border-radius: 10px;
+  border-radius: var(--radio-control);
   padding: 9px 10px;
   font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
 }
-.barra-seleccion button:active { background: var(--dorado); color: #1a1405; }
+.barra-seleccion button:active { background: var(--dorado); color: var(--carbon); }
 
 /* Botón de entrada en la vista de libros. */
 .btn-revelados {
   width: 100%;
-  background: rgba(201, 162, 39, 0.14);
+  background: rgba(200, 167, 93, 0.14);
   border: 1px solid var(--dorado);
   color: var(--dorado-claro);
-  border-radius: 12px;
+  border-radius: var(--radio-control);
   padding: 13px;
   font-size: 16px;
   font-weight: bold;
@@ -705,15 +728,15 @@ button { font-family: inherit; }
 .revelado-nota.vacia { opacity: 0.55; }
 .revelado-acciones {
   display: flex; gap: 6px;
-  border-top: 1px solid rgba(201, 162, 39, 0.25);
+  border-top: 1px solid rgba(200, 167, 93, 0.25);
   padding: 8px 10px;
 }
 .revelado-acciones button {
   flex: 1;
   background: none;
-  border: 1px solid rgba(201, 162, 39, 0.4);
+  border: 1px solid rgba(200, 167, 93, 0.4);
   color: #e8dfc8;
-  border-radius: 10px;
+  border-radius: var(--radio-control);
   padding: 8px 4px;
   font-size: 14px;
   cursor: pointer;
@@ -743,7 +766,7 @@ button { font-family: inherit; }
   background: rgba(255, 255, 255, 0.05);
   border-radius: 0 10px 10px 0;
   color: #f2ead2;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--fuente-lectura);
   font-style: italic;
   font-size: 16px;
   line-height: 1.5;
@@ -753,8 +776,8 @@ button { font-family: inherit; }
 .dialogo textarea {
   width: 100%;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(201, 162, 39, 0.45);
-  border-radius: 10px;
+  border: 1px solid rgba(200, 167, 93, 0.45);
+  border-radius: var(--radio-control);
   color: #f2ede0;
   font-family: inherit;
   font-size: 16px;
@@ -772,7 +795,7 @@ button { font-family: inherit; }
   bottom: calc(140px + env(safe-area-inset-bottom, 0px));
   z-index: 60;
   background: var(--dorado);
-  color: #1a1405;
+  color: var(--carbon);
   font-weight: bold;
   font-size: 15px;
   border-radius: 999px;
@@ -787,23 +810,23 @@ button { font-family: inherit; }
   display: block;
   width: 100%;
   border-radius: 12px;
-  border: 1px solid rgba(201, 162, 39, 0.45);
+  border: 1px solid rgba(200, 167, 93, 0.45);
 }
 .selector-color { display: flex; gap: 6px; margin-top: 14px; }
 .selector-color button {
   flex: 1;
   display: flex; flex-direction: column; align-items: center; gap: 5px;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(201, 162, 39, 0.35);
+  border: 1px solid rgba(200, 167, 93, 0.35);
   color: #e8dfc8;
-  border-radius: 10px;
+  border-radius: var(--radio-control);
   padding: 9px 2px;
   font-size: 12.5px;
   cursor: pointer;
 }
 .selector-color button.activo {
   border-color: var(--dorado);
-  background: rgba(201, 162, 39, 0.16);
+  background: rgba(200, 167, 93, 0.16);
   color: var(--dorado-claro);
   font-weight: bold;
 }
@@ -860,8 +883,8 @@ h2 .icono-svg, h3 .icono-svg { width: 0.95em; height: 0.95em; margin-right: 2px;
 
 /* ---------- Inicio, Información e Historial (v1.8.5) ---------- */
 .versiculo-dia {
-  border-color: rgba(232, 201, 90, 0.75);
-  background: rgba(201, 162, 39, 0.12);
+  border-color: rgba(200, 167, 93, 0.75);
+  background: rgba(200, 167, 93, 0.12);
 }
 .versiculo-dia .cita-dia {
   font-size: 17px;
@@ -892,24 +915,24 @@ h2 .icono-svg, h3 .icono-svg { width: 0.95em; height: 0.95em; margin-right: 2px;
   align-items: baseline;
   gap: 12px;
   padding: 10px 4px;
-  border-bottom: 1px solid rgba(201, 162, 39, 0.18);
+  border-bottom: 1px solid rgba(200, 167, 93, 0.18);
 }
 .evento-historial {
   display: flex;
   gap: 11px;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(201, 162, 39, 0.28);
-  border-radius: 13px;
+  border: 1px solid rgba(200, 167, 93, 0.28);
+  border-radius: var(--radio-tarjeta);
   padding: 11px 12px;
   margin-bottom: 10px;
 }
 .evento-historial .punto {
   width: 34px; height: 34px; flex: 0 0 34px;
   border-radius: 50%;
-  border: 1px solid rgba(201, 162, 39, 0.55);
+  border: 1px solid rgba(200, 167, 93, 0.55);
   display: flex; align-items: center; justify-content: center;
   color: var(--dorado-claro);
-  background: rgba(201, 162, 39, 0.10);
+  background: rgba(200, 167, 93, 0.10);
 }
 .evento-historial .punto .icono-svg { width: 17px; height: 17px; }
 .evento-historial .t { font-size: 14.5px; margin: 1px 0 2px; }
@@ -920,7 +943,7 @@ h2 .icono-svg, h3 .icono-svg { width: 0.95em; height: 0.95em; margin-right: 2px;
 .escala-categorias { display: flex; gap: 4px; margin: 10px 0 6px; }
 .escala-categorias i { flex: 1; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.12); }
 .escala-categorias i.ganada { background: var(--dorado); }
-.escala-categorias i.actual { background: var(--dorado-claro); box-shadow: 0 0 0 2px rgba(232, 201, 90, 0.35); }
+.escala-categorias i.actual { background: var(--dorado-claro); box-shadow: 0 0 0 2px rgba(200, 167, 93, 0.35); }
 .etiquetas-categorias {
   display: flex; justify-content: space-between; gap: 4px;
   font-size: 11px; color: #cfc4a8; margin-bottom: 8px;
@@ -931,14 +954,14 @@ h2 .icono-svg, h3 .icono-svg { width: 0.95em; height: 0.95em; margin-right: 2px;
 }
 .insignia {
   display: flex; align-items: center; gap: 8px;
-  border: 1px solid rgba(201, 162, 39, 0.35); border-radius: 12px;
+  border: 1px solid rgba(200, 167, 93, 0.35); border-radius: 12px;
   padding: 9px 10px; opacity: 0.55;
 }
-.insignia.ganada { opacity: 1; border-color: var(--dorado); background: rgba(201, 162, 39, 0.12); }
+.insignia.ganada { opacity: 1; border-color: var(--dorado); background: rgba(200, 167, 93, 0.12); }
 .insignia .icono-svg { width: 20px; height: 20px; color: var(--dorado); flex: none; }
 .insignia .in-nombre { display: block; font-size: 13.5px; font-weight: bold; color: #fff8e6; line-height: 1.25; }
 .insignia .in-desc { display: block; font-size: 11.5px; color: #cfc4a8; line-height: 1.3; }
 .aviso-etapa {
-  border-color: var(--dorado); background: rgba(201, 162, 39, 0.14);
+  border-color: var(--dorado); background: rgba(200, 167, 93, 0.14);
   color: var(--dorado-claro); font-weight: bold;
 }
