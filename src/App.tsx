@@ -48,8 +48,7 @@ export interface DestinoBiblia {
 }
 
 const App: React.FC = () => {
-  // La app abre directo en Inicio (v1.8.5): Inicio no va en el menú
-  // inferior y no hay botón de regreso desde las páginas.
+  // La app abre en Inicio y mantiene disponible el acceso desde cualquier sección.
   const [tab, setTab] = useState<Tab>('inicio')
   const [destino, setDestino] = useState<DestinoBiblia | null>(null)
   // Catálogo de enseñanzas: incluidas en la APK + paquetes importados (v1.3).
@@ -95,9 +94,7 @@ const App: React.FC = () => {
     setTab('academias')
   }
 
-  // Inicio (v1.8.5): pantalla inicial al abrir la app. No está en el
-  // menú inferior (las 5 pestañas no cambian) y no hay botón para volver
-  // a ella desde las páginas: solo se ve al iniciar la aplicación.
+  // Inicio (v1.8.5): pantalla inicial al abrir la app y destino del acceso persistente.
   const irASeccionInicio = (seccion: 'biblia' | 'plan' | 'progreso' | 'revelados') => {
     if (seccion === 'biblia' || seccion === 'revelados') setTab('biblia')
     else if (seccion === 'plan') setTab('plan')
@@ -171,21 +168,24 @@ const App: React.FC = () => {
         {tab === 'plan' && <PantallaPlan onIrACapitulo={irACapitulo} />}
         {tab === 'progreso' && <PantallaProgreso academias={academias} alAbrirAcademia={irAAcademia} />}
       </div>
-      <nav className="pestanas">
-        <button className={tab === 'academias' ? 'activo' : ''} onClick={() => setTab('academias')}>
+      <nav className="pestanas" aria-label="Navegación principal">
+        <button className={tab === 'inicio' ? 'activo' : ''} onClick={() => setTab('inicio')} aria-current={tab === 'inicio' ? 'page' : undefined}>
+          <span className="ico"><Icono nombre="inicio" /></span>Inicio
+        </button>
+        <button className={tab === 'academias' ? 'activo' : ''} onClick={() => setTab('academias')} aria-current={tab === 'academias' ? 'page' : undefined}>
           <span className="ico"><Icono nombre="academias" /></span>Academias
         </button>
-        <button className={tab === 'biblia' ? 'activo' : ''} onClick={() => setTab('biblia')}>
+        <button className={tab === 'biblia' ? 'activo' : ''} onClick={() => setTab('biblia')} aria-current={tab === 'biblia' ? 'page' : undefined}>
           <span className="ico"><Icono nombre="biblia" /></span>Biblia
         </button>
-        <button className={tab === 'chat' ? 'activo' : ''} onClick={() => setTab('chat')}>
+        <button className={tab === 'chat' ? 'activo' : ''} onClick={() => setTab('chat')} aria-current={tab === 'chat' ? 'page' : undefined}>
           <span className="ico"><Icono nombre="chat" /></span>Chat
           {noLeidosChat > 0 && <span className="chat-contador pestana">{noLeidosChat}</span>}
         </button>
-        <button className={tab === 'plan' ? 'activo' : ''} onClick={() => setTab('plan')}>
+        <button className={tab === 'plan' ? 'activo' : ''} onClick={() => setTab('plan')} aria-current={tab === 'plan' ? 'page' : undefined}>
           <span className="ico"><Icono nombre="plan" /></span>Plan
         </button>
-        <button className={tab === 'progreso' ? 'activo' : ''} onClick={() => setTab('progreso')}>
+        <button className={tab === 'progreso' ? 'activo' : ''} onClick={() => setTab('progreso')} aria-current={tab === 'progreso' ? 'page' : undefined}>
           <span className="ico"><Icono nombre="progreso" /></span>Progreso
         </button>
       </nav>

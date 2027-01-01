@@ -97,6 +97,9 @@ h1, h2, h3, h4 { font-family: var(--fuente-titulos); }
   gap: 2px;
 }
 .pestanas button .ico { font-size: 22px; }
+@media (max-width: 460px) {
+  .pestanas button { padding: 10px 1px 8px; font-size: clamp(9px, 2.7vw, 11px); }
+}
 /* Pestaña seleccionada: fondo dorado tenue, franja dorada arriba y
    texto dorado en negrita — que se note de un vistazo dónde estás. */
 .pestanas button.activo {
@@ -178,6 +181,19 @@ h1, h2, h3, h4 { font-family: var(--fuente-titulos); }
 .tema-diurno .lector-cuerpo .versiculo .n, .tema-sepia .lector-cuerpo .versiculo .n,
 .tema-diurno .nota-quote .nota-titulo, .tema-sepia .nota-quote .nota-titulo {
   color: var(--dorado-legible);
+}
+.lector.tema-diurno .btn-atras, .lector.tema-sepia .btn-atras,
+.lector.tema-diurno .lector-ajustes button, .lector.tema-sepia .lector-ajustes button,
+.lector.tema-diurno .lector-temas button.activo, .lector.tema-sepia .lector-temas button.activo,
+.lector.tema-diurno .lector-pie .btn-nav, .lector.tema-sepia .lector-pie .btn-nav,
+.lector.tema-diurno .lector-pie .btn-leido:not(.si), .lector.tema-sepia .lector-pie .btn-leido:not(.si) {
+  color: var(--dorado-legible);
+}
+.lector.tema-diurno .lector-ajustes button, .lector.tema-sepia .lector-ajustes button,
+.lector.tema-diurno .lector-temas button.activo, .lector.tema-sepia .lector-temas button.activo,
+.lector.tema-diurno .lector-pie .btn-nav, .lector.tema-sepia .lector-pie .btn-nav,
+.lector.tema-diurno .lector-pie .btn-leido:not(.si), .lector.tema-sepia .lector-pie .btn-leido:not(.si) {
+  border-color: var(--dorado-legible);
 }
 /* v1.7.3: barra y línea de controles en UN cabezal fijo — la línea de
    temas/versiones ya no se va con el texto al leer (punto 10). */
